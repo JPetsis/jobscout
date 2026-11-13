@@ -488,7 +488,7 @@ body {
 .w-x:hover { color: var(--warn, #b3261e); }
 /* What the jobs pay: a range is easier to trust than three numbers, so the
    middle half of the postings gets a bar with the median marked on it. */
-.pay-card { max-width: 620px; }
+/* pay used to be an overlay card; it is a page now */
 .pay-median { font-size: 22px; margin: 4px 0 10px; }
 .pay-median b { font-size: 26px; letter-spacing: -0.02em; }
 .pay-track {
@@ -681,25 +681,36 @@ button.ghost:disabled:hover { border-color: var(--line); color: var(--ink); }
   position: fixed; inset: 0; background: rgba(0,0,0,.35);
   z-index: 40; border: 0;
 }
+/* Destinations are pages, not sheets. The pane takes the place of the filters
+   and the grid inside the main area, so the rail stays the one thing that says
+   where you are. Only the advert detail is still a floating card. */
 .pane {
-  position: fixed; top: 0; right: 0; bottom: 0; width: 520px; max-width: 92vw;
-  background: var(--panel); border-left: 1px solid var(--line);
-  z-index: 50; display: flex; flex-direction: column;
-  box-shadow: -12px 0 32px rgba(0,0,0,.16);
+  flex: 1; min-height: 0; min-width: 0;
+  display: flex; flex-direction: column;
+  padding: 0 22px 16px;
 }
-.pane.wide { width: 620px; }
-.pane.settings { width: 900px; }
+.page.viewing .filters,
+.page.viewing .grid,
+.page.viewing .empty,
+.page.viewing .foot { display: none; }
 .pane-head {
   display: flex; align-items: center; gap: 12px;
-  padding: 14px 16px; border-bottom: 1px solid var(--line);
+  padding: 18px 0 12px; border-bottom: 1px solid var(--line);
 }
 .pane-head h2 {
-  font-size: 14px; margin: 0; flex: 1; min-width: 0;
+  font-size: 20px; margin: 0; flex: 1; min-width: 0; letter-spacing: -0.01em;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .pane-tools { display: flex; gap: 6px; }
-.pane-body { flex: 1; overflow-y: auto; padding: 16px; }
-.pane-foot { padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; }
+.pane-body { flex: 1; overflow-y: auto; padding: 16px 0 0; }
+.pane-foot { padding: 10px 0 0; border-top: 1px solid var(--line); font-size: 12px; margin-top: 12px; }
+/* A page is wider than a sheet, and a line of text is still a line of text.
+   The cap belongs on the whole page so the title row and the body share one
+   right edge; the rest of the window stays background. */
+#pay.pane { max-width: 864px; }
+#apps.pane { max-width: 944px; }
+#shortlists.pane { max-width: 944px; }
+#settings.pane { max-width: 1164px; }
 
 /* detail contents */
 .d-meta { display: grid; grid-template-columns: 92px 1fr; gap: 5px 10px; margin-bottom: 16px; }
@@ -1177,7 +1188,8 @@ button.ghost.primary:hover { filter: brightness(1.08); color: var(--on-accent); 
   height: 34px; padding: 0 9px; border: 1px solid var(--line); border-radius: 8px;
   background: var(--panel); color: var(--ink); font: inherit; min-width: 0;
 }
-.sl-tools select { flex: 1; }
+/* A select sized for "Shortlist (2)" must not stretch across a page. */
+.sl-tools select { flex: 0 1 260px; }
 .sl-tools select:focus, .sl-edit input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
 .sl-edit { display: flex; gap: 8px; margin-bottom: 10px; }
 .sl-edit input { flex: 1; }

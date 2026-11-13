@@ -577,9 +577,7 @@ async function loadShortlists() {
 /* ---------- the shortlists screen ---------- */
 
 async function openShortlists() {
-  closePanes();
-  $('shortlists').hidden = false;
-  $('scrim').hidden = false;
+  showPage('shortlists');
   markView('shortlists-btn');
   await loadShortlists();
   renderShortlists();
@@ -889,11 +887,8 @@ async function setStatus(r, status, cardEl) {
 let PAY_TIMER = null;
 
 function openPay() {
-  $('pay').hidden = false;
+  showPage('pay');
   markView('pay-btn');
-  $('detail').hidden = true;
-  $('settings').hidden = true;
-  $('scrim').hidden = false;
   const rows = (SETTINGS_ROWS || []).find((r) => r.key === 'preferences.title_terms');
   if (!$('pay-words').value && rows && Array.isArray(rows.value)) {
     $('pay-words').value = rows.value.slice(0, 3).join(' ');
@@ -1014,12 +1009,12 @@ function renderPay(rep) {
 }
 
 function wirePanes() {
-  $('scrim').addEventListener('click', closePanes);
-  $('detail-close').addEventListener('click', closePanes);
+  $('scrim').addEventListener('click', closeDetail);
+  $('detail-close').addEventListener('click', closeDetail);
   $('settings-close').addEventListener('click', closePanes);
   $('detail').addEventListener('click', (ev) => {
     // only the backdrop, not the card: a click inside must not close it
-    if (ev.target === $('detail')) closePanes();
+    if (ev.target === $('detail')) closeDetail();
   });
   $('detail-open').addEventListener('click', () => {
     if (CURRENT && CURRENT.url) pywebview.api.open_url(CURRENT.url);
@@ -1041,8 +1036,12 @@ function wirePanes() {
   $('update-install').addEventListener('click', onUpdateClick);
   $('scan-cancel').addEventListener('click', () => pywebview.api.cancel_scan());
 
+  // Escape closes one layer at a time: the advert detail first, then the page
+  // it was opened from. Closing both at once loses your place.
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closePanes();
+    if (e.key !== 'Escape') return;
+    if (!$('detail').hidden) { closeDetail(); return; }
+    if ($('page').classList.contains('viewing')) closePanes();
   });
 }
 
@@ -1058,6 +1057,28 @@ function markView(id) {
   }
 }
 
+/* Destinations are pages: one at a time replaces the filters and the grid in
+   the main area. Nothing slides over the window except the advert detail. */
+const PAGES = ['pay', 'settings', 'apps', 'shortlists'];
+
+function showPage(id) {
+  for (const key of PAGES) {
+    const node = $(key);
+    if (node) node.hidden = key !== id;
+  }
+  $('page').classList.add('viewing');
+  $('detail').hidden = true;
+  $('scrim').hidden = true;
+}
+
+/* Closing the advert detail must NOT close the page it was opened from: you
+   clicked an advert inside Shortlists, you go back to Shortlists. */
+function closeDetail() {
+  $('detail').hidden = true;
+  $('scrim').hidden = true;
+  if (!$('page').classList.contains('viewing')) markView('matches-btn');
+}
+
 function closePanes() {
   $('detail').hidden = true;
   $('settings').hidden = true;
@@ -1065,14 +1086,13 @@ function closePanes() {
   $('shortlists').hidden = true;
   $('pay').hidden = true;
   $('scrim').hidden = true;
+  $('page').classList.remove('viewing');
   markView('matches-btn');
 }
 
 /* ---------- detail ---------- */
 
 async function openDetail(r, refresh) {
-  $('pay').hidden = true;
-  $('shortlists').hidden = true;
   CURRENT = r;
   $('detail').hidden = false;
   $('settings').hidden = true;
@@ -1613,13 +1633,8 @@ function setNote(text, bad) {
    this is also a click handler, and a click event is not a section name. */
 async function openSettings(section, fromId) {
   if (typeof section === 'string' && section) SET.section = section;
-  $('settings').hidden = false;
+  showPage('settings');
   markView(typeof fromId === 'string' && fromId ? fromId : 'settings-btn');
-  $('detail').hidden = true;
-  $('apps').hidden = true;
-  $('shortlists').hidden = true;
-  $('pay').hidden = true;
-  $('scrim').hidden = false;
   setNote('');
   const body = $('settings-body');
   body.textContent = '';
@@ -3423,12 +3438,8 @@ async function loadAppsCount() {
 }
 
 async function openApps() {
-  $('apps').hidden = false;
+  showPage('apps');
   markView('apps-btn');
-  $('detail').hidden = true;
-  $('settings').hidden = true;
-  $('pay').hidden = true;
-  $('scrim').hidden = false;
   renderApps();
 }
 

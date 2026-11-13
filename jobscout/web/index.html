@@ -95,7 +95,7 @@ document.documentElement.dataset.theme =
   </div>
 </aside>
 
-<div class="page">
+<div class="page" id="page">
 <!-- One question left in the header: what can I do now. The views and the
      tools moved to the rail, where a list of destinations belongs; the work
      (Scan, Check) stays out here because it is what the window is for. -->
@@ -190,13 +190,11 @@ any other board.">
   </div>
 </section>
 
-<div id="pay" class="overlay" role="dialog" aria-modal="true"
-     aria-labelledby="pay-title" hidden>
-  <div class="overlay-card pay-card">
+<section id="pay" class="pane" aria-labelledby="pay-title" hidden>
     <div class="pane-head">
       <h2 id="pay-title">What the jobs pay</h2>
       <div class="pane-tools">
-        <button id="pay-close" class="ghost small" aria-label="Close">✕</button>
+        <button id="pay-close" class="ghost small" aria-label="Back to matches">← Matches</button>
       </div>
     </div>
     <div class="pane-body">
@@ -210,8 +208,7 @@ any other board.">
       </div>
       <div id="pay-body"></div>
     </div>
-  </div>
-</div>
+</section>
 
 <main id="grid" class="grid" aria-live="polite"></main>
 
@@ -222,7 +219,6 @@ any other board.">
 <footer class="foot">
   <span class="muted" id="footer-note"></span>
 </footer>
-</div>
 
 <!-- detail pane -->
 <div id="detail" class="overlay" role="dialog" aria-modal="true"
@@ -245,7 +241,7 @@ any other board.">
   <div class="pane-head">
     <h2 id="settings-title">Settings</h2>
     <div class="pane-tools">
-      <button id="settings-close" class="ghost small" aria-label="Close">✕</button>
+      <button id="settings-close" class="ghost small" aria-label="Back to matches">← Matches</button>
     </div>
   </div>
   <div class="pane-body" id="settings-body"></div>
@@ -259,7 +255,7 @@ any other board.">
   <div class="pane-head">
     <h2 id="apps-title">Applications</h2>
     <div class="pane-tools">
-      <button id="apps-close" class="ghost small" aria-label="Close">✕</button>
+      <button id="apps-close" class="ghost small" aria-label="Back to matches">← Matches</button>
     </div>
   </div>
   <div class="pane-body" id="apps-body"></div>
@@ -269,7 +265,7 @@ any other board.">
   <div class="pane-head">
     <h2 id="sl-title">Shortlists</h2>
     <div class="pane-tools">
-      <button id="sl-close" class="ghost small" aria-label="Close">✕</button>
+      <button id="sl-close" class="ghost small" aria-label="Back to matches">← Matches</button>
     </div>
   </div>
   <div class="pane-body">
@@ -294,6 +290,7 @@ any other board.">
 </aside>
 
 <div id="scrim" class="scrim" hidden></div>
+</div>
 
 <script src="app.js"></script>
 </body>
