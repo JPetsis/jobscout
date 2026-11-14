@@ -20,6 +20,22 @@ from jobscout import app as appmod
 
 # --- platform guards -------------------------------------------------------
 
+
+class _EventStub:
+    """Stands in for a pywebview event: `+=` must accept a handler."""
+
+    def __iadd__(self, handler):
+        return self
+
+
+class _WindowStub:
+    """What main() gets back from create_window, without a GUI."""
+
+    def __init__(self):
+        self.events = types.SimpleNamespace(resized=_EventStub(),
+                                            closing=_EventStub())
+
+
 def test_webview2_check_is_a_noop_off_windows(monkeypatch):
     """On macOS/Linux there is no winreg, and the check must not fire."""
     monkeypatch.setattr(appmod.sys, "platform", "darwin")
@@ -650,7 +666,7 @@ def test_main_offers_a_restore_when_the_workspace_is_empty(tmp_path, monkeypatch
         @staticmethod
         def create_window(title, **kw):
             created["windows"].append(kw)
-            return object()
+            return _WindowStub()
 
         @staticmethod
         def start(*a, **k):
@@ -687,7 +703,7 @@ def test_main_makes_the_workspace_a_first_run_needs(tmp_path, monkeypatch):
         @staticmethod
         def create_window(title, **kw):
             created["windows"].append(kw)
-            return object()
+            return _WindowStub()
 
         @staticmethod
         def start(*a, **k):
@@ -723,7 +739,7 @@ def test_main_says_so_when_it_still_cannot_start(tmp_path, monkeypatch):
         @staticmethod
         def create_window(title, **kw):
             created.update(kw)
-            return object()
+            return _WindowStub()
 
         @staticmethod
         def start(*a, **k):
@@ -752,7 +768,7 @@ def test_main_names_a_workspace_it_cannot_create(tmp_path, monkeypatch):
         @staticmethod
         def create_window(title, **kw):
             created.update(kw)
-            return object()
+            return _WindowStub()
 
         @staticmethod
         def start(*a, **k):

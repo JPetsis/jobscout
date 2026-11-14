@@ -18,8 +18,9 @@ import webbrowser
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import (api, backup as backupmod, db as dbm, scanner, shortlist,
-               shortlists, update as updatemod, verify as verifymod)
+from . import (api, backup as backupmod, db as dbm, geometry, profiles, scanner,
+               shortlist, shortlists, update as updatemod,
+               verify as verifymod)
 from .config import load_config
 from .http import Fetcher
 
@@ -1372,6 +1373,43 @@ def _show_fatal(webview, message: str) -> None:
     webview.start()
 
 
+def _remember_size(window, base, size) -> None:
+    """Remember the window's size as it is resized, and on the way out.
+
+    `resized` is the event that can be trusted, measured on this machine: a
+    maximise fires it with the work area, while `maximized` and `restored` never
+    fired at all, and `closing` does not fire when the app is quit from the macOS
+    menu. Saving on resize means the size survives any exit, including a crash;
+    the write is debounced so a drag does not write a file per pixel.
+    """
+    if window is None or not hasattr(window, "events"):
+        return          # a window that cannot report events has no size to keep
+    # Do NOT read window.width here: before the GUI starts that property waits
+    # for the window to be shown and then queries a gui that does not exist yet.
+    last = [int(size["width"]), int(size["height"])]
+    timer: dict[str, threading.Timer | None] = {"t": None}
+
+    def flush():
+        geometry.save(base, last[0], last[1])
+
+    def on_resized(width, height, *_args):
+        last[0], last[1] = int(width), int(height)
+        if timer["t"] is not None:
+            timer["t"].cancel()
+        handle = threading.Timer(0.4, flush)
+        handle.daemon = True
+        timer["t"] = handle
+        handle.start()
+
+    def on_closing(*_args):
+        if timer["t"] is not None:
+            timer["t"].cancel()
+        flush()
+
+    window.events.resized += on_resized
+    window.events.closing += on_closing
+
+
 def main() -> int:
     _check_backend()
     try:
@@ -1387,7 +1425,6 @@ def main() -> int:
         # Nothing to work with. Before saying so, check whether a backup is
         # sitting there -- a fresh workspace plus an existing backup is exactly
         # the state a user lands in after losing or removing their data.
-        from . import profiles
         root = profiles.resolve_root()
         found = []
         if backupmod.workspace_is_empty(root):
@@ -1423,14 +1460,17 @@ def main() -> int:
             return 1
         api_obj._first_run = True
 
-    api_obj._windows = [webview.create_window(
+    size = geometry.load(profiles.base_root())
+    window = webview.create_window(
         "jobscout",
         url=str(WEB / "index.html"),
         js_api=api_obj,
-        width=1180,
-        height=860,
+        width=size["width"],
+        height=size["height"],
         min_size=(820, 560),
-    )]
+    )
+    api_obj._windows = [window]
+    _remember_size(window, profiles.base_root(), size)
     # The window icon is only honoured by GTK. macOS takes its icon from the
     # bundle and Windows from the executable, both of which the build sets, so
     # passing it anywhere else would be a line that does nothing.
