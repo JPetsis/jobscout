@@ -693,16 +693,21 @@ button.ghost:disabled:hover { border-color: var(--line); color: var(--ink); }
 .page.viewing .grid,
 .page.viewing .empty,
 .page.viewing .foot { display: none; }
+/* The same head/body classes are used by the floating detail card, which has
+   its own card padding. The page variants reset the horizontal padding only
+   INSIDE a pane, so the detail keeps the 16px it always had. */
 .pane-head {
   display: flex; align-items: center; gap: 12px;
-  padding: 18px 0 12px; border-bottom: 1px solid var(--line);
+  padding: 14px 16px; border-bottom: 1px solid var(--line);
 }
+.pane .pane-head { padding: 18px 0 12px; }
 .pane-head h2 {
   font-size: 20px; margin: 0; flex: 1; min-width: 0; letter-spacing: -0.01em;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .pane-tools { display: flex; gap: 6px; }
-.pane-body { flex: 1; overflow-y: auto; padding: 16px 0 0; }
+.pane-body { flex: 1; overflow-y: auto; padding: 16px; }
+.pane .pane-body { padding: 16px 0 0; }
 .pane-foot { padding: 10px 0 0; border-top: 1px solid var(--line); font-size: 12px; margin-top: 12px; }
 /* A page is wider than a sheet, and a line of text is still a line of text.
    The cap belongs on the whole page so the title row and the body share one
@@ -979,7 +984,22 @@ button.ghost.primary:hover { filter: brightness(1.08); color: var(--on-accent); 
   max-height: 88vh;
 }
 .picker-card { width: 100%; max-width: 460px; padding: 22px 22px 18px; }
-.detail-card { width: min(920px, 94vw); }
+/* Height stays automatic until the card is dragged: a short advert should not
+   open into a mostly empty window. A stored size is applied inline. */
+.detail-card {
+  width: min(920px, 94vw);
+  max-width: 96vw; max-height: 92vh; position: relative;
+}
+/* The card is a window, so it can be resized like one. */
+.resize-grip {
+  position: absolute; right: 0; bottom: 0; width: 18px; height: 18px;
+  cursor: nwse-resize; z-index: 3;
+  background:
+    linear-gradient(135deg, transparent 0 9px, var(--line) 9px 10px, transparent 10px 11px,
+                    var(--line) 11px 12px, transparent 12px 13px, var(--line) 13px 14px,
+                    transparent 14px);
+  border-bottom-right-radius: 13px;
+}
 .picker-card h2 { margin: 0 0 6px; font-size: 17px; }
 .picker-card > .muted { margin: 0 0 16px; font-size: 12.5px; line-height: 1.5; }
 .picker-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }

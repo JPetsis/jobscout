@@ -113,6 +113,7 @@ async function boot() {
     render();
     loadAppsCount();            // the rail's badges, async and never blocking
     loadBoardsCount();
+    loadDetailSize();           // the advert card's remembered size
     loadClosingWatch();         // what closes soon, async and never blocking
     setInterval(pollFill, 2500); // background body completion
     pollFill();
@@ -1023,6 +1024,7 @@ function wirePanes() {
     if (CURRENT) openDetail(CURRENT, true);
   });
   $('settings-btn').addEventListener('click', openSettings);
+  wireDetailResize();
   $('matches-btn').addEventListener('click', closePanes);
   $('sources-btn').addEventListener('click', () => openSettings('boards', 'sources-btn'));
   $('profile-btn').addEventListener('click', openProfileMenu);
@@ -1091,6 +1093,55 @@ function closePanes() {
 }
 
 /* ---------- detail ---------- */
+
+/* The advert window is a card, and a card you cannot resize is a dialog. The
+   size is kept in the app's own file, not in the page's memory, so it survives
+   a restart like the window's size does. */
+const DETAIL_MIN = { w: 480, h: 360 };
+
+function applyDetailSize(width, height) {
+  const card = document.querySelector('#detail .detail-card');
+  if (!card) return;
+  const w = Math.max(DETAIL_MIN.w, Math.min(width, window.innerWidth - 48));
+  const h = Math.max(DETAIL_MIN.h, Math.min(height, window.innerHeight - 48));
+  card.style.width = Math.round(w) + 'px';
+  card.style.height = Math.round(h) + 'px';
+}
+
+async function loadDetailSize() {
+  try {
+    const size = await pywebview.api.detail_size();
+    if (size && size.width) applyDetailSize(size.width, size.height);
+  } catch (e) { /* the default size is a fine fallback */ }
+}
+
+function wireDetailResize() {
+  const card = document.querySelector('#detail .detail-card');
+  const grip = $('detail-grip');
+  if (!card || !grip) return;
+  grip.addEventListener('pointerdown', (ev) => {
+    ev.preventDefault();
+    // Capture keeps the drag alive when the pointer leaves the 18px grip. A
+    // pointer id that is not active (synthetic events, some engines) throws,
+    // and losing the capture must not lose the drag.
+    try { grip.setPointerCapture(ev.pointerId); } catch (e) { /* drag still works */ }
+    const box = card.getBoundingClientRect();
+    const from = { x: ev.clientX, y: ev.clientY, w: box.width, h: box.height };
+    const move = (e) => applyDetailSize(from.w + (e.clientX - from.x),
+                                         from.h + (e.clientY - from.y));
+    const done = () => {
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', done);
+      grip.removeEventListener('pointercancel', done);
+      const now = card.getBoundingClientRect();
+      pywebview.api.set_detail_size(Math.round(now.width), Math.round(now.height))
+        .catch(() => { /* a size that cannot be saved is still usable now */ });
+    };
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', done);
+    grip.addEventListener('pointercancel', done);
+  });
+}
 
 async function openDetail(r, refresh) {
   CURRENT = r;

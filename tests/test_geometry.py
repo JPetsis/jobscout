@@ -70,3 +70,27 @@ def test_a_resize_is_saved_without_a_close_event(tmp_path):
     win.events.resized.fire(1500, 950)
     time.sleep(0.7)                          # the debounce is 0.4s
     assert geometry.load(tmp_path) == {"width": 1500, "height": 950}
+
+
+def test_the_detail_size_round_trips(tmp_path):
+    """No file means no size: the card sizes itself to the advert until it is
+    dragged, and a stored default would open every advert at a fixed height."""
+    assert geometry.load_detail(tmp_path) == {}
+    assert geometry.save_detail(tmp_path, 800, 600)
+    assert geometry.load_detail(tmp_path) == {"width": 800, "height": 600}
+
+
+def test_the_detail_size_refuses_a_card_too_small(tmp_path):
+    assert geometry.save_detail(tmp_path, 100, 100) is False
+    (tmp_path / "detail.json").write_text('{"width": 10, "height": 10}',
+                                          encoding="utf-8")
+    assert geometry.load_detail(tmp_path) == {}
+
+
+def test_the_window_and_the_card_keep_their_own_files(tmp_path):
+    """Two writers of one file lose updates; the card is resized while the
+    window may be resized too."""
+    assert geometry.save(tmp_path, 1200, 900)
+    assert geometry.save_detail(tmp_path, 800, 600)
+    assert geometry.load(tmp_path) == {"width": 1200, "height": 900}
+    assert geometry.load_detail(tmp_path) == {"width": 800, "height": 600}

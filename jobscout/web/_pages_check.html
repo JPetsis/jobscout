@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jobscout</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script>
+/* Decide the palette before the first paint. The OS preference is available
+   synchronously; the stored choice arrives from the bridge a moment later and
+   corrects this if the user picked the opposite. Without it a dark-mode user
+   on a light OS gets a white flash before their saved choice lands. */
+document.documentElement.dataset.theme =
+  window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+</script>
+</head>
+<body>
+
+<!-- Who is using jobscout? Shown once per run, and only when there is more
+     than one profile to choose between. Also reachable from Settings. -->
+<div id="picker" class="overlay solid" role="dialog" aria-modal="true"
+     aria-labelledby="picker-title" hidden>
+  <div class="overlay-card picker-card">
+    <h2 id="picker-title">Who's using jobscout?</h2>
+    <p class="muted">Each profile keeps its own settings, job boards and saved
+      postings — nothing is shared between them.</p>
+    <div id="picker-list" class="picker-list"></div>
+    <form id="picker-new" class="picker-new" autocomplete="off">
+      <input id="picker-name" type="text" maxlength="40" autocomplete="off"
+             placeholder="Name for a new profile"
+             aria-label="Name for a new profile">
+      <button id="picker-create" class="ghost" type="submit">Create</button>
+    </form>
+    <p class="picker-err" id="picker-err" hidden></p>
+    <button id="picker-cancel" class="linkish" type="button" hidden>Cancel</button>
+  </div>
+</div>
+
+<aside class="rail" aria-label="Views and settings">
+  <div class="rail-brand">
+    <img class="mark" src="logo.svg" width="18" height="18" alt="">
+    <b>jobscout</b>
+  </div>
+
+  <!-- The profile scopes everything below it, so it sits directly under the
+       wordmark and reads as a menu, not as a card. -->
+  <button id="profile-btn" class="workspace" title="Switch profile"
+          aria-haspopup="menu" aria-expanded="false" aria-controls="profile-menu">
+    <span id="profile-name">Default</span>
+    <span class="cv" aria-hidden="true">▾</span>
+  </button>
+  <!-- Choosing a workspace is a menu, not a journey: the full "who's using
+       jobscout?" screen is for Settings, where you go to manage profiles. -->
+  <div id="profile-menu" class="menu" role="menu" aria-labelledby="profile-name" hidden></div>
+
+  <p class="rail-cap" id="rail-views">Views</p>
+  <nav class="rail-nav" aria-labelledby="rail-views">
+    <button id="matches-btn" class="rail-item on" title="Every advert in your board">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1.6"/><rect x="14" y="4" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
+      <span>Matches</span><span class="n" id="matches-n"></span>
+    </button>
+    <button id="pay-btn" class="rail-item" title="What the postings in your board advertise, per year">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2.2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.4"/></svg>
+      <span>Pay</span>
+    </button>
+    <button id="apps-btn" class="rail-item" title="Every application you logged, and what came of it">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7"/></svg>
+      <span>Applications</span><span class="n" id="apps-n"></span>
+    </button>
+    <button id="shortlists-btn" class="rail-item" title="Named lists of adverts you keep, ready to share">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.2L5 21V4.5a1 1 0 0 1 1-1z"/></svg>
+      <span>Shortlists</span><span class="n" id="sl-n"></span>
+    </button>
+  </nav>
+
+  <div class="rail-sep" aria-hidden="true"></div>
+
+  <p class="rail-cap" id="rail-workspace">Workspace</p>
+  <button id="settings-btn" class="rail-item" title="Settings: titles, skills, locations, boards, strictness">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.4l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.4-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    <span>Settings</span>
+  </button>
+  <button id="sources-btn" class="rail-item" title="Which job boards are on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+    <span>Sources</span><span class="n" id="sources-n"></span>
+  </button>
+
+  <div class="rail-grow"></div>
+
+  <div class="rail-theme" id="theme" role="group" aria-label="Colour scheme">
+    <button data-v="system" title="Follow the system setting" aria-label="Follow the system setting">◐</button>
+    <button data-v="light" title="Light" aria-label="Light">☀</button>
+    <button data-v="dark" title="Dark" aria-label="Dark">☾</button>
+  </div>
+</aside>
+
+<div class="page" id="page">
+<!-- One question left in the header: what can I do now. The views and the
+     tools moved to the rail, where a list of destinations belongs; the work
+     (Scan, Check) stays out here because it is what the window is for. -->
+<header class="bar">
+  <div class="stats" id="stats"><span class="muted">loading…</span></div>
+  <div class="bar-actions">
+    <div class="bar-work" role="group" aria-label="Fetch and check">
+      <button id="scan-btn" class="ghost cta" title="Fetch new openings from the enabled sources">Scan</button>
+      <button id="check-btn" class="ghost" title="Check the listings on your board: are they still open?">Check listings</button>
+    </div>
+  </div>
+</header>
+
+<!-- scan progress: replaces the stats line while a scan runs -->
+<div id="scan-bar" class="scanbar" hidden role="status" aria-live="polite">
+  <span class="scan-label" id="scan-label">starting…</span>
+  <div class="track"><div class="fill" id="scan-fill"></div></div>
+  <button id="scan-cancel" class="ghost small">Cancel</button>
+</div>
+
+<div id="update-bar" class="updatebar" hidden role="status" aria-live="polite">
+  <span class="up-text" id="update-text"></span>
+  <button id="update-install" class="ghost small">Install and restart</button>
+  <button id="update-dismiss" class="ghost small" aria-label="Dismiss this notice">✕</button>
+</div>
+
+<!-- Two rows, because there are two questions. The first asks what you are
+     looking for (search, and whether it reads the advert text) and how to rank
+     it; the second narrows the set (source, status, and the two freshness
+     filters). One flat row put eight controls at the same weight and made the
+     search box compete with a checkbox. -->
+<!-- What is about to close and has not been applied to. Shown only when there
+     is something to say, and dismissible for the session. -->
+<div id="closing-bar" class="updatebar" hidden role="status">
+  <span class="up-text" id="closing-line"></span>
+  <button id="closing-show" class="ghost small">Show them</button>
+  <button id="closing-dismiss" class="ghost small" aria-label="Dismiss this notice">✕</button>
+</div>
+
+<!-- Completing advert bodies in the background: shown only while it runs. -->
+<div id="fill-bar" class="updatebar" hidden role="status">
+  <span class="up-text" id="fill-line"></span>
+  <button id="fill-cancel" class="ghost small">Stop</button>
+</div>
+
+<section class="filters" aria-label="Find and filter">
+  <div class="find-row">
+    <input type="search" id="q" placeholder="Search title, company, city…" autocomplete="off">
+    <label class="toggle" id="qtext-label"
+           title="Search inside the advert text as well: every word must appear,
+partial words count from their start, so &quot;ausgrab&quot; finds
+&quot;Ausgrabung&quot;. This runs in the database, so it looks at every posting
+stored, not just the ones on screen.">
+      <input type="checkbox" id="qtext"> <span>Full text</span>
+    </label>
+    <div class="seg" id="band" role="group" aria-label="Score band">
+      <button data-v="all" class="on">All</button>
+      <button data-v="strong">Strong</button>
+      <button data-v="match">Matches</button>
+    </div>
+  </div>
+  <div class="filter-row">
+    <select id="source" aria-label="Source"><option value="all">All sources</option></select>
+    <select id="status" aria-label="Status">
+      <option value="active" selected>Active (new, saved, applied)</option>
+      <option value="new">Untouched</option>
+      <option value="saved">Saved</option>
+      <option value="applied">Applied</option>
+      <option value="dismissed">Dismissed</option>
+      <option value="all">Any status</option>
+    </select>
+    <span class="bar-div" aria-hidden="true"></span>
+    <label class="toggle" id="closing-label"
+           title="Postings whose advert states an application deadline within the
+next couple of weeks. Deadlines are read from the full advert text, so this fills
+up as scans complete the advert pages they can reach.">
+      <input type="checkbox" id="closing"> <span id="closing-text">Closing soon</span>
+    </label>
+    <label class="toggle" id="newonly-label"
+           title="Adverts that arrived within the window set in Settings (24 hours
+by default), whatever the scan rhythm. This is the badge on the card, not the
+status: an advert can be new and already saved.">
+      <input type="checkbox" id="newonly"> <span id="newonly-text">New</span>
+    </label>
+    <label class="toggle" id="fresh-label"
+           title="Postings from the employer's own board (or an institution's own
+announcement channel), recent enough to still be early, and not yet carried by
+any other board.">
+      <input type="checkbox" id="fresh"> <span id="fresh-text">Fresh from the source</span>
+    </label>
+    <span class="count" id="count"></span>
+  </div>
+</section>
+
+<section id="pay" class="pane" aria-labelledby="pay-title" hidden>
+    <div class="pane-head">
+      <h2 id="pay-title">What the jobs pay</h2>
+      <div class="pane-tools">
+        <button id="pay-close" class="ghost small" aria-label="Back to matches">← Matches</button>
+      </div>
+    </div>
+    <div class="pane-body">
+      <p class="s-help">Advertised pay, from the postings in your own board, per year.
+        Nothing here is an estimate: if an advert has no figure, it is not counted.</p>
+      <div class="s-check">
+        <input type="search" id="pay-words" class="w-url" placeholder="Job title words, e.g. developer"
+               aria-label="Only postings whose title contains">
+        <input type="search" id="pay-city" class="w-url" placeholder="City (optional)"
+               aria-label="Only postings in this place">
+      </div>
+      <div id="pay-body"></div>
+    </div>
+</section>
+
+<main id="grid" class="grid" aria-live="polite"></main>
+
+<div id="empty" class="empty" hidden>
+  <p id="empty-msg">No matches.</p>
+</div>
+
+<footer class="foot">
+  <span class="muted" id="footer-note"></span>
+</footer>
+
+<!-- detail pane -->
+<div id="detail" class="overlay" role="dialog" aria-modal="true"
+     aria-labelledby="detail-title" hidden>
+  <div class="overlay-card detail-card">
+    <div class="pane-head">
+      <h2 id="detail-title">Posting</h2>
+      <div class="pane-tools">
+        <button id="detail-open" class="ghost small">Open ad</button>
+        <button id="detail-refresh" class="ghost small" title="Re-fetch the full text from the source">Refresh</button>
+        <button id="detail-close" class="ghost small" aria-label="Close">✕</button>
+      </div>
+    </div>
+    <div class="pane-body" id="detail-body"></div>
+    <div id="detail-grip" class="resize-grip" role="separator" aria-label="Resize"
+         title="Drag to resize"></div>
+  </div>
+</div>
+
+<!-- settings pane -->
+<aside id="settings" class="pane settings" hidden aria-labelledby="settings-title">
+  <div class="pane-head">
+    <h2 id="settings-title">Settings</h2>
+    <div class="pane-tools">
+      <button id="settings-close" class="ghost small" aria-label="Back to matches">← Matches</button>
+    </div>
+  </div>
+  <div class="pane-body" id="settings-body"></div>
+  <div class="pane-foot">
+    <span class="muted" id="settings-note">Changes save to config.yaml as you make them. Your comments in that file are kept.</span>
+  </div>
+</aside>
+
+<!-- the job logger: every application, what it was sent to, what came back -->
+<aside id="apps" class="pane apps" hidden aria-labelledby="apps-title">
+  <div class="pane-head">
+    <h2 id="apps-title">Applications</h2>
+    <div class="pane-tools">
+      <button id="apps-close" class="ghost small" aria-label="Back to matches">← Matches</button>
+    </div>
+  </div>
+  <div class="pane-body" id="apps-body"></div>
+</aside>
+
+<aside id="shortlists" class="pane sl" hidden aria-labelledby="sl-title">
+  <div class="pane-head">
+    <h2 id="sl-title">Shortlists</h2>
+    <div class="pane-tools">
+      <button id="sl-close" class="ghost small" aria-label="Back to matches">← Matches</button>
+    </div>
+  </div>
+  <div class="pane-body">
+    <div class="sl-tools">
+      <select id="sl-pick" aria-label="Shortlist"></select>
+      <button id="sl-new" class="ghost small">New</button>
+      <button id="sl-rename" class="ghost small">Rename</button>
+      <button id="sl-delete" class="ghost small">Delete</button>
+    </div>
+    <div id="sl-edit" class="sl-edit" hidden>
+      <input id="sl-name" type="text" maxlength="60" placeholder="Name this list"
+             aria-label="Shortlist name">
+      <button id="sl-save" class="ghost cta small">Save</button>
+      <button id="sl-cancel" class="ghost small">Cancel</button>
+    </div>
+    <div id="sl-items" class="sl-items"></div>
+    <div class="sl-foot">
+      <span id="sl-count" class="muted"></span>
+      <button id="sl-export" class="ghost cta small">Export PDF</button>
+    </div>
+  </div>
+</aside>
+
+<div id="scrim" class="scrim" hidden></div>
+</div>
+
+<script>
+const __data = {
+  matches: [{"id": 93784, "source": "xing", "title": "(Senior-) PHP-Developer (m/w/d) in Festanstellung", "company": "imia digital GmbH", "location": "Stuttgart", "url": "https://www.xing.com/jobs/stuttgart-senior-php-developer-festanstellung-159204055", "score": 24.0, "status": "new", "reasons": [], "is_new": false, "salary": "", "contract": ""}, {"id": 48351, "source": "stepstone", "title": "Fullstack Entwickler mit PHP-Backend - Symfony, RabbitMQ (m/w/d)", "company": "Rockstardevelopers GmbH", "location": "Mannheim", "url": "https://www.stepstone.de/stellenangebote--Fullstack-Entwickler-mit-PHP-Backend-Symfony-RabbitMQ-m-w-d-Mannheim-Rockstardevelopers-GmbH--14711929-inline.html", "score": 22.0, "status": "new", "reasons": [], "is_new": false, "salary": "", "contract": ""}, {"id": 14854, "source": "xing", "title": "Software-Entwickler PHP", "company": "clicks digital GmbH", "location": "Dresden", "url": "https://www.xing.com/jobs/dresden-software-entwickler-php-148688612", "score": 21.0, "status": "new", "reasons": [], "is_new": false, "salary": "", "contract": ""}, {"id": 46610, "source": "stepstone", "title": "Backend-Entwickler PHP/Laravel (m/w/d) - Remote, 4-Tage-Woche", "company": "Händlerbund Management AG", "location": "04347 Leipzig", "url": "https://www.stepstone.de/stellenangebote--Backend-Entwickler-PHP-Laravel-m-w-d-Remote-4-Tage-Woche-04347-Leipzig-Haendlerbund-Management-AG--14620714-inline.html", "score": 21.0, "status": "new", "reasons": [], "is_new": false, "salary": "", "contract": ""}, {"id": 47641, "source": "jobware", "title": "Backend-Developer (m/w/d) Cloud & Fullstack", "company": "TOUGH Training GmbH", "location": "Würzburg oder Essen", "url": "https://www.jobware.de/job/backend-developer-m-w-d-cloud-and-fullstack-064707328", "score": 21.0, "status": "new", "reasons": [], "is_new": false, "salary": "", "contract": ""}, {"id": 14931, "source": "karriere_at", "title": "Fullstack Developer (gerne auch inkl. App) | ~ 20h | Teilremote (m/w)", "company": "hejfish GmbH", "location": "Linz", "url": "https://www.karriere.at/jobs/10033168", "score": 20.0, "status": "dismissed", "reasons": [], "is_new": false, "salary": "", "contract": ""}],
+  stats: {matches: 2413, strong: 188},
+  sources: [], theme: 'light',
+  launch: {ask:false, profiles:[{name:'',label:'Default',active:true,postings:2413}], active:''},
+  shortlists: {"lists": [{"id": 3, "name": "Shortlist", "created_at": "2026-11-12T20:46:08+00:00", "updated_at": "2026-11-12T20:46:08+00:00", "n": 0}], "active": 3, "ids": [9001, 9002]},
+  shortlist_items: [{"id": 9001, "title": "Bereichsleiter*in Archäologie & Denkmalpflege", "company": "Stadt Zürich – Amt für Städtebau", "location": "Switzerland", "score": 9, "status": "new"}, {"id": 9002, "title": "Referentin/Referent Prähistorische Archäologie", "company": "Regierungspräsidium Stuttgart Personalreferat", "location": "Germany", "score": 14, "status": "new"}],
+  settings: [{"key": "sources.enabled", "op": "list", "kind": "str_list", "group": "Where to look", "label": "Which job boards to scan", "options_from": "sources", "help": "Fewer boards means a faster scan. A board you switch off keeps everything it already found.", "value": ["linkedin", "stepstone", "xing", "stellenanzeigen", "karriere_at", "jobs_ch", "arbeitnow", "berlinstartupjobs", "ams", "eures", "hn", "remotive", "wwr", "remoteok", "larajobs", "workingnomads", "nodesk", "himalayas", "greenhouse", "ashby", "recruitee", "lever", "workable", "smartrecruiters", "jobsat", "germantechjobs", "swissdevjobs", "jobup", "jobscout24", "jobware", "jobicy", "wordpressjobs", "pythonjobs", "fossjobs", "teamtailor", "academics", "wissenschaftskarriere", "euraxess", "myscience", "maxplanck", "instaffo", "interamt"], "section": "boards", "advanced": false, "options": [{"value": "stepstone", "label": "StepStone", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "xing", "label": "XING", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "stellenanzeigen", "label": "stellenanzeigen.de", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "karriere_at", "label": "karriere.at", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "jobs_ch", "label": "jobs.ch", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "arbeitnow", "label": "Arbeitnow", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "berlinstartupjobs", "label": "Berlin Startup Jobs", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "ams", "label": "AMS eJob-Room", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "jobsat", "label": "jobs.at", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "germantechjobs", "label": "GermanTechJobs", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "swissdevjobs", "label": "SwissDevJobs", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "jobup", "label": "jobup.ch", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "jobscout24", "label": "JobScout24", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "jobware", "label": "Jobware", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "interamt", "label": "Interamt", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "instaffo", "label": "Instaffo", "checked": true, "group": "Germany, Austria & Switzerland"}, {"value": "themuse", "label": "The Muse", "checked": false, "group": "United States"}, {"value": "usajobs", "label": "USAJOBS", "checked": false, "group": "United States"}, {"value": "governmentjobs", "label": "GovernmentJobs (US)", "checked": false, "group": "United States"}, {"value": "dice", "label": "Dice", "checked": false, "group": "United States"}, {"value": "eures", "label": "EURES", "checked": true, "group": "European Union"}, {"value": "euraxess", "label": "EURAXESS (EU)", "checked": true, "group": "European Union"}, {"value": "jobsacuk", "label": "jobs.ac.uk", "checked": false, "group": "United Kingdom"}, {"value": "theunijobs", "label": "THE unijobs", "checked": false, "group": "United Kingdom"}, {"value": "linkedin", "label": "LinkedIn", "checked": true, "group": "Global & remote"}, {"value": "hn", "label": "HN Who is hiring", "checked": true, "group": "Global & remote"}, {"value": "remotive", "label": "Remotive", "checked": true, "group": "Global & remote"}, {"value": "wwr", "label": "We Work Remotely", "checked": true, "group": "Global & remote"}, {"value": "remoteok", "label": "Remote OK", "checked": true, "group": "Global & remote"}, {"value": "larajobs", "label": "LaraJobs", "checked": true, "group": "Global & remote"}, {"value": "workingnomads", "label": "Working Nomads", "checked": true, "group": "Global & remote"}, {"value": "nodesk", "label": "NoDesk", "checked": true, "group": "Global & remote"}, {"value": "himalayas", "label": "Himalayas", "checked": true, "group": "Global & remote"}, {"value": "adzuna", "label": "Adzuna", "checked": false, "group": "Global & remote"}, {"value": "jobicy", "label": "Jobicy", "checked": true, "group": "Global & remote"}, {"value": "wordpressjobs", "label": "WordPress Jobs", "checked": true, "group": "Global & remote"}, {"value": "pythonjobs", "label": "Python.org Jobs", "checked": true, "group": "Global & remote"}, {"value": "fossjobs", "label": "FOSS Jobs", "checked": true, "group": "Global & remote"}, {"value": "ycombinator", "label": "Y Combinator", "checked": false, "group": "Global & remote"}, {"value": "wellfound", "label": "Wellfound", "checked": false, "group": "Global & remote"}, {"value": "academics", "label": "academics.de", "checked": true, "group": "Academic & research"}, {"value": "wissenschaftskarriere", "label": "DUZ Wissenschaftskarriere", "checked": true, "group": "Academic & research"}, {"value": "myscience", "label": "myScience", "checked": true, "group": "Academic & research"}, {"value": "maxplanck", "label": "Max Planck Society", "checked": true, "group": "Academic & research"}, {"value": "greenhouse", "label": "Greenhouse", "checked": true, "group": "Company boards"}, {"value": "ashby", "label": "Ashby", "checked": true, "group": "Company boards"}, {"value": "recruitee", "label": "Recruitee", "checked": true, "group": "Company boards"}, {"value": "lever", "label": "Lever", "checked": true, "group": "Company boards"}, {"value": "smartrecruiters", "label": "SmartRecruiters", "checked": true, "group": "Company boards"}, {"value": "workable", "label": "Workable", "checked": true, "group": "Company boards"}, {"value": "workday", "label": "Workday", "checked": false, "group": "Company boards"}, {"value": "careers", "label": "Employer pages", "checked": false, "group": "Company boards"}, {"value": "teamtailor", "label": "Teamtailor", "checked": true, "group": "Company boards"}, {"value": "join", "label": "JOIN", "checked": false, "group": "Company boards"}]}, {"key": "sources.himalayas.max_pages", "op": "scalar", "kind": "number", "group": "Per source", "source_knob": true, "source": "himalayas", "label": "pages per scan", "help": "20 jobs per page, and the board rate-limits, so the scan walks the newest pages only. Ten pages is 200 postings.", "source_label": "Himalayas", "value": 20, "section": "boards", "advanced": false}, {"key": "sources.himalayas.max_age_days", "op": "scalar", "kind": "number", "group": "Per source", "source_knob": true, "source": "himalayas", "label": "stop at postings older than (days)", "help": "Paging stops once a page brings nothing newer than this.", "source_label": "Himalayas", "value": 21, "section": "boards", "advanced": false}, {"key": "sources.xing.max_pages", "op": "scalar", "kind": "number", "group": "Per source", "source_knob": true, "source": "xing", "label": "pages per search query", "help": "Each query is a search page; more pages means more roles and more time.", "source_label": "XING", "value": 2, "section": "boards", "advanced": false}, {"key": "sources.stepstone.max_pages", "op": "scalar", "kind": "number", "group": "Per source", "source_knob": true, "source": "stepstone", "label": "pages per search query", "help": "Each query is a results page; more pages means more roles and more time.", "source_label": "StepStone", "value": 2, "section": "boards", "advanced": false}, {"key": "sources.instaffo.max_pages", "op": "scalar", "kind": "number", "group": "Per source", "source_knob": true, "source": "instaffo", "label": "pages per scan", "help": "Ten jobs per page, newest first. The whole board is about 90 pages; a full walk took 58 seconds and found 903 roles.", "source_label": "Instaffo", "value": 10, "section": "boards", "advanced": false}, {"key": "preferences.title_terms", "op": "list", "kind": "str_list", "group": "What you are looking for", "label": "Job titles you want", "help": "Each one becomes a search query at the boards. Add the titles you would actually take.", "value": ["software", "entwickler", "developer", "engineer", "programmierer", "backend", "back-end", "fullstack", "full-stack", "web"], "section": "wanted", "advanced": false}, {"key": "preferences.stack_preferred", "op": "mapping", "kind": "str_int_map", "group": "What you are looking for", "label": "Skills, and how much you want them", "help": "3 is a strong preference, 1 is a nice-to-have. A skill counts once per posting.", "value": {"php": 3, "laravel": 3, "symfony": 1, "typo3": 3, "wordpress": 2, "react": 2}, "section": "wanted", "advanced": false}, {"key": "preferences.title_deny", "op": "list", "kind": "str_list", "group": "What you are looking for", "label": "Titles to reject", "help": "A posting whose title contains one of these is filtered out.", "value": ["sales", "vertrieb", "account executive", "recruiter", "recruiting", "praktikum", "praktikant", "internship", "intern", "werkstudent", "working student", "ausbildung", "lehrstelle", "duales studium", "Ph.D", "pflichtpraktikum", "teacher", "junior", "teilzeit"], "section": "wanted", "advanced": false}, {"key": "preferences.country_allow", "op": "list", "kind": "str_list", "group": "Where", "label": "Countries to accept", "help": "Two-letter codes, for example de or us. Empty means no country filter; remote postings with no country are kept.", "value": ["de"], "section": "where", "advanced": false}, {"key": "preferences.language_allow", "op": "list", "kind": "str_list", "group": "Where", "label": "Languages to accept", "help": "Two-letter codes, for example en or de. Empty means no language filter. An advert clearly written in another language is filtered out; one too short to tell is kept.", "value": ["en", "de"], "section": "where", "advanced": false}, {"key": "preferences.locations_prefer", "op": "list", "kind": "str_list", "group": "Where", "label": "Places you prefer", "help": "Postings here score higher. A city name is usually enough.", "value": ["berlin", "hamburg", "münchen", "munich", "köln", "cologne", "frankfurt", "düsseldorf", "dusseldorf", "stuttgart", "leipzig", "dresden", "nürnberg", "nuremberg", "tübingen", "tuebingen", "hannover", "bremen", "dortmund", "essen", "darmstadt", "karlsruhe", "neuss", "mönchengladbach", "ratingen", "wuppertal", "solingen", "leverkusen", "recklinghausen", "viersen", "osnabrück", "braunschweig", "kiel", "lübeck", "krefeld", "erfurt", "göttingen", "oldenburg", "regensburg", "würzburg", "freiburg", "mainz", "rostock", "heidelberg", "mannheim", "kassel", "lüdenscheid", "eschweiler", "düren"], "section": "where", "advanced": false}, {"key": "preferences.min_score", "op": "scalar", "kind": "number", "group": "How strict", "label": "Minimum score to show", "help": "Everything below this is stored but hidden.", "value": 6, "section": "matching", "advanced": false}, {"key": "preferences.strong_threshold", "op": "scalar", "kind": "number", "group": "How strict", "label": "Score that counts as a strong match", "help": "Shown as the gold band. `jobscout stats` prints the histogram to pick this from data.", "value": 10, "section": "matching", "advanced": false}, {"key": "preferences.max_age_days", "op": "scalar", "kind": "number", "group": "How strict", "label": "Hide postings older than", "help": "Days. Older postings stay stored; they are just not shown.", "value": 21, "section": "matching", "advanced": false}, {"key": "preferences.retention_days", "op": "scalar", "kind": "number", "default": 30, "group": "How strict", "label": "Delete hidden postings after", "help": "Days. Applies to postings that are filtered out and were never saved or applied to. 0 keeps everything. Hidden postings that can never be shown again are removed at every scan whatever this says.", "value": 30, "section": "matching", "advanced": false}, {"key": "preferences.scan_if_older_hours", "op": "scalar", "kind": "number", "default": 24, "group": "How strict", "label": "Scan in the background when the last scan is older than", "help": "Hours. 0 means only when you press Scan.", "value": 24, "section": "matching", "advanced": true}, {"key": "preferences.new_badge_hours", "op": "scalar", "kind": "number", "default": 24, "group": "How strict", "label": "Mark an advert new for this many hours after it first appears", "help": "Independent of how often you scan. 0 turns the badge off.", "value": 24, "section": "matching", "advanced": false}, {"key": "preferences.fill_after_scan", "op": "scalar", "kind": "bool", "default": true, "group": "How strict", "label": "Complete missing advert texts in the background", "help": "After a scan, boards that send only a title and a link get their advert read, so they are scored on the text like every other board. Runs in the background, paced per host.", "value": true, "section": "matching", "advanced": false}, {"key": "preferences.require_ai", "op": "scalar", "kind": "bool", "default": false, "group": "How strict", "label": "Only match jobs that require working with AI", "help": "On, only adverts that state working with AI as a requirement are shown. A mention as a bonus does not count, and neither does an advert stored without its text.", "value": false, "section": "matching", "advanced": false}, {"key": "preferences.require_title_match", "op": "scalar", "kind": "bool", "default": true, "group": "How strict", "label": "Only match jobs whose title matches your titles", "help": "On, a posting with no title hit is not a match: permanence, place and skills only rank a relevant posting. Off, they can carry a posting on their own.", "value": true, "section": "matching", "advanced": false}, {"key": "preferences.closing_days", "op": "scalar", "kind": "number", "default": 14, "group": "How strict", "label": "Mark a deadline as closing soon within", "help": "Days. Deadlines come from the full advert, so the mark fills in as scans complete the pages they can reach.", "value": 14, "section": "matching", "advanced": false}, {"key": "preferences.max_results", "op": "scalar", "kind": "number", "default": 2000, "group": "How strict", "label": "How many matches to load", "help": "Best first. The window filters what it loaded, so a low number can hide a match; the footer says when that happens. 0 loads all.", "value": 2000, "section": "matching", "advanced": true}, {"key": "preferences.insider_days", "op": "scalar", "kind": "number", "default": 7, "group": "How strict", "label": "Mark a posting as fresh for", "help": "Days. A posting from the employer's own board, younger than this and not yet republished, is marked on the card.", "value": 7, "section": "matching", "advanced": true}, {"key": "preferences.query_budget", "op": "scalar", "kind": "number", "group": "How strict", "label": "Queries per board", "help": "Queries come from your titles and skills. Higher finds more and takes longer.", "value": null, "section": "matching", "advanced": true}, {"key": "preferences.stack_needs_title_match", "op": "scalar", "kind": "bool", "group": "How strict", "label": "Only count a skill when the title mentions it", "help": "On for a narrow search; off to let the description convince you.", "value": true, "section": "matching", "advanced": false}, {"key": "updates.check", "op": "scalar", "kind": "bool", "default": true, "group": "Updates", "label": "Check for updates", "help": "Ask GitHub once a day, when the app opens. Only the request is sent.", "value": true, "section": "updates", "advanced": false}, {"key": "updates.auto", "op": "scalar", "kind": "bool", "default": false, "group": "Updates", "label": "Install updates without asking", "help": "Off, you get a notice and decide. On, a newer version downloads, is checksum-checked, and jobscout restarts on it.", "value": false, "section": "updates", "advanced": false}],
+  app_info: {version: '0.8.2'},
+  watchlist: [],
+  application_stats: {total: 12, open: 4, due: 2},
+  boards_count: {on: 18, total: 54},
+  applications: [],
+};
+window.pywebview = { api: new Proxy({}, { get: (_, key) => async (...a) => {
+  if (key === 'detail') return __data.matches[0];
+  if (key === 'watchlist') return [];
+  if (key in __data) return __data[key];
+  return {};
+} }) };
+</script>
+<script src="app.js"></script>
+</body>
+</html>

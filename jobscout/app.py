@@ -709,6 +709,13 @@ class JsApi:
             self.cfg = load_config()
         return out
 
+    def detail_size(self) -> dict:
+        return geometry.load_detail(profiles.base_root())
+
+    def set_detail_size(self, width: int, height: int) -> dict:
+        geometry.save_detail(profiles.base_root(), width, height)
+        return geometry.load_detail(profiles.base_root())
+
     def theme(self) -> str:
         """The stored colour scheme: system | light | dark."""
         return api.read_theme(self.cfg.path)
