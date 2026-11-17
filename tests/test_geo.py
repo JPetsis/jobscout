@@ -211,6 +211,21 @@ def test_body_country_is_recorded_when_the_location_is_unresolvable():
     assert any(r[0] == "country:body=DE" for r in s.reasons)
 
 
+def test_a_malformed_country_code_in_the_config_does_not_crash_the_scan():
+    """A list written as a string ("nl, de") once got here and the unescaped
+    regex killed the whole scan with "unbalanced parenthesis"; bad entries must
+    be skipped, and a lowercase code must still work."""
+    prefs = {"country_allow": "['nl', 'de', 'at']", "min_score": 0}
+    p = _p("Quellenhof-Weilerhof")
+    p.description = "Our office is in the Netherlands."
+    s = score_posting(prefs, p)
+    assert not s.filtered
+
+    prefs = {"country_allow": ["nl"], "min_score": 0}
+    s = score_posting(prefs, p)
+    assert any(r[0] == "country:body=NL" for r in s.reasons)
+
+
 def test_gazetteer_covers_small_towns_nobody_configured():
     # the whole point: no hand-written city list involved
     for loc, want in (("Oggelshausen", "DE"), ("Albersdorf-Prebuch", "DE"),

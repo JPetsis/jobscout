@@ -50,7 +50,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from PyInstaller.utils.hooks import collect_data_files
+from PyInstaller.utils.hooks import collect_all, collect_data_files
 
 APP_NAME = "jobscout"
 BUNDLE_ID = "com.jpetsis.jobscout"
@@ -93,7 +93,7 @@ if not ENTRY.is_file():
 # below turns a drift into a build error.
 SOURCE_MODULES = [
     "linkedin", "stepstone", "stepstone_nl", "xing", "stellenanzeigen", "karriere_at",
-    "jobs_ch", "youngcapital",
+    "jobs_ch", "youngcapital", "nationalevacaturebank", "intermediair", "persgroep",
     "arbeitnow", "berlinstartupjobs", "ams", "eures", "jobsat", "hn", "remotive", "wwr",
     "remoteok", "larajobs", "workingnomads", "nodesk", "himalayas",
     "greenhouse", "ashby", "recruitee", "lever", "smartrecruiters", "workable",
@@ -210,6 +210,15 @@ if sys.platform.startswith("linux"):
         else:
             print(f"warning: {_soname} not found on this build host; the "
                   f"bundle will rely on the system copy", file=sys.stderr)
+
+# --- curl_cffi, for the two DPG boards --------------------------------------
+# curl_cffi is a cffi extension (_wrapper.abi3.so) that the DPG adapter imports
+# lazily, inside a function, and PyInstaller has no hook for it: without this
+# the frozen app starts and only those two boards fail with ImportError.
+_cffi_datas, _cffi_binaries, _cffi_hidden = collect_all("curl_cffi")
+datas += _cffi_datas
+binaries += _cffi_binaries
+hiddenimports += _cffi_hidden
 
 # --- build ------------------------------------------------------------------
 a = Analysis(                                              # noqa: F821

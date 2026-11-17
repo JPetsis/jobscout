@@ -8,6 +8,10 @@ dependencies = [
     "certifi>=2024.2.2",
     "geonamescache>=3.0.2",
     "reportlab>=5.1.0",
+    # Nationale Vacaturebank and Intermediair sit behind an edge that 403s any
+    # TLS fingerprint that is not a browser's. No challenge, no interstitial:
+    # a browser is served. curl_cffi sends the same request a Chrome sends.
+    "curl_cffi>=0.13",
 ]
 
 [project.optional-dependencies]

@@ -7,9 +7,9 @@
 
 Local-first job search. One command fetches postings from public job boards
 (LinkedIn's guest API, StepStone, XING, stellenanzeigen.de, karriere.at, jobs.ch,
-Arbeitnow, Berlin Startup Jobs, HN Who is hiring and more), scores them against
-your preferences with transparent rules, dedupes across sources, and writes a
-markdown digest.
+Nationale Vacaturebank, Intermediair, Arbeitnow, Berlin Startup Jobs, HN Who is
+hiring and more), scores them against your preferences with transparent rules,
+dedupes across sources, and writes a markdown digest.
 
 It ships set up for DACH and remote roles, which is a default rather than a
 scope: the titles, the skills, the countries and the boards all live in
@@ -538,6 +538,8 @@ Kingdom; Global & remote; Academic & research; Company boards).
 | `euraxess` | EU | The EU's official researcher-jobs portal (all disciplines) |
 | `stepstone_nl` | EU | StepStone's Dutch site — same cards as the German board, `/banen--` links |
 | `youngcapital` | EU | Dutch staffing agency's own board, 30 cards a page, hourly pay on the card |
+| `nationalevacaturebank` | EU | DPG's largest Dutch board — one JSON API call carries 100 full adverts |
+| `intermediair` | EU | DPG's Dutch professional board, same API, smaller senior/consultancy pool |
 | `linkedin` | global / remote | Public guest search — no login, no API key |
 | `hn` | global / remote | Hacker News 'Ask HN: Who is hiring?' — latest monthly thread via the public Algolia + Firebase APIs |
 | `remotive` | global / remote | Free public API of remote jobs |

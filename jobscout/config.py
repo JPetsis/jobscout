@@ -379,6 +379,16 @@ sources:
     queries:
       - { keywords: software ontwikkelaar, pages: 1 }
 
+  nationalevacaturebank:
+    # 100 postings a request, newest first
+    queries:
+      - { keywords: software ontwikkelaar, pages: 1 }
+
+  intermediair:
+    # smaller, senior/consultancy pool
+    queries:
+      - { keywords: software ontwikkelaar, pages: 1 }
+
   xing:
     queries:
       - { keywords: softwareentwickler, location: berlin, pages: 1 }
@@ -684,6 +694,8 @@ SOURCE_DEFAULTS: dict[str, dict] = {
     "stepstone": {"queries": []},
     "stepstone_nl": {"queries": []},
     "youngcapital": {"queries": []},
+    "nationalevacaturebank": {"queries": [], "limit": 100, "max_pages": 1},
+    "intermediair": {"queries": [], "limit": 100, "max_pages": 1},
     "academictransfer": {"queries": []},
     "xing": {"queries": []},
     "stellenanzeigen": {"queries": []},

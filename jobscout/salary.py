@@ -15,7 +15,10 @@ _CUR_RE = re.compile(
     r"CZK|HUF|RON|ZAR|NZD)\b", re.I)
 _NUM = r"(?:\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d+)?)[kK]?"
 _NUM_RE = re.compile(_NUM)
-_RANGE_RE = re.compile(rf"(?P<a>{_NUM})\s*(?:-|–|—|\bto\b|\bbis\b)\s*(?P<b>{_NUM})", re.I)
+# "tot" is Dutch for "to" ("€3.400 tot €4.600"); it needs the numbers on both
+# sides like the others, so it cannot pick up a stray "tot" in prose.
+_RANGE_RE = re.compile(
+    rf"(?P<a>{_NUM})\s*(?:-|–|—|\bto\b|\bbis\b|\btot\b)\s*(?P<b>{_NUM})", re.I)
 _CURRENCIES = {"€": "EUR", "eur": "EUR", "$": "USD", "usd": "USD", "us$": "USD",
                "£": "GBP", "gbp": "GBP", "zł": "PLN", "pln": "PLN", "chf": "CHF",
                # explicit ISO codes from global sources (no symbols needed:
@@ -24,26 +27,36 @@ _CURRENCIES = {"€": "EUR", "eur": "EUR", "$": "USD", "usd": "USD", "us$": "USD
                "sek": "SEK", "nok": "NOK", "dkk": "DKK", "brl": "BRL", "jpy": "JPY",
                "czk": "CZK", "huf": "HUF", "ron": "RON", "zar": "ZAR", "nzd": "NZD"}
 
+# The Dutch forms are anchored to "per <unit>" or a compound noun, never to the
+# bare unit: "€3.400 per maand op basis van 40 uur" contains "uur", and a bare
+# "uur" would label a monthly salary as hourly and then throw it away as
+# implausible.
 _PERIOD_RES = [
-    ("hour", re.compile(r"(?:/\s?h\b|/\s?hr\b|per\s+hour|hourly|pro\s+stunde|stündlich|/hour)", re.I)),
-    ("day", re.compile(r"(?:/\s?day|per\s+day|daily|pro\s+tag|täglich|tagessatz|day\s+rate)", re.I)),
-    ("month", re.compile(r"(?:/\s?mo\b|/\s?month|per\s+month|monthly|pro\s+monat|monatlich|monatsgehalt)", re.I)),
-    ("year", re.compile(r"(?:/\s?(?:yr|year|ja)\b|per\s+year|per\s+annum|p\.\s?a\.|annual|yearly|jährlich|jahresgehalt)", re.I)),
+    ("hour", re.compile(r"(?:/\s?h\b|/\s?hr\b|per\s+hour|hourly|pro\s+stunde|stündlich|/hour"
+                        r"|per\s+uur|uurloon|/\s?uur)", re.I)),
+    ("day", re.compile(r"(?:/\s?day|per\s+day|daily|pro\s+tag|täglich|tagessatz|day\s+rate"
+                       r"|per\s+dag|dagloon)", re.I)),
+    ("month", re.compile(r"(?:/\s?mo\b|/\s?month|per\s+month|monthly|pro\s+monat|monatlich|monatsgehalt"
+                         r"|per\s+maand|maandsalaris|maandloon|/\s?maand)", re.I)),
+    ("year", re.compile(r"(?:/\s?(?:yr|year|ja)\b|per\s+year|per\s+annum|p\.\s?a\.|annual|yearly|jährlich|jahresgehalt"
+                        r"|per\s+jaar|jaarsalaris|jaarloon)", re.I)),
 ]
 _HINT_RE = re.compile(
     r"(salary|compensation|gehalt|remuneration|vergütung|lohn|entgelt|"
-    r"we\s+pay|pay\s+range|brutto|\brate\b|\bpay\b|\bgross\b)", re.I)
+    r"we\s+pay|pay\s+range|brutt?o|\brate\b|\bpay\b|\bgross\b|"
+    r"salaris|uurloon|maandloon|jaarloon)", re.I)
 _RETIREMENT_RE = re.compile(r"40[13]\s?\(?[kKbB]\)?")   # 401k / 403(b) are plans, not pay
 # digits split by a thousands space: "15 600" / "27 000" / "4 500"
 _SPACED_NUM_RE = re.compile(r"(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))")
 # money mentioned in a clearly non-pay context (revenue, funding, budgets)
 _NONPAY_RE = re.compile(
     r"(revenue|turnover|\bgmv\b|transacting|raised|funding|budget for|valuation|"
-    r"invest(?:ment|ors|ing)?|portfolio|gross margin|arr\b|savings)", re.I)
+    r"invest(?:ment|ors|ing)?|portfolio|gross margin|arr\b|savings|omzet)", re.I)
 _PAYWORD_RE = re.compile(
     r"(salary|compensation|gehalt|remuneration|vergütung|we\s+pay|pay\s+range|"
-    r"brutto|\brate\b|lohn|entgelt|\bpay\b|ote\b|per year|per hour|per month|"
-    r"monatlich|jährlich|annual|hourly|salary range)", re.I)
+    r"brutt?o|\brate\b|lohn|entgelt|\bpay\b|ote\b|per year|per hour|per month|"
+    r"monatlich|jährlich|annual|hourly|salary range|"
+    r"salaris|per\s+maand|per\s+uur|per\s+jaar)", re.I)
 # Money that belongs to a BUDGET, not to the salary: "€30 monthly mobility
 # budget", "€1,000 annual training budget", "an annual development budget of
 # €2,000". An advert that publishes no salary at all still lists these, and
@@ -64,9 +77,9 @@ _BUDGET_AFTER = re.compile(r"^\s*(?:\w+[\s,]+){0,2}?" + _BUDGET_WORD, re.I)
 
 # above this, a currency-less number only counts when the word is unambiguous pay
 _STRONG_HINT_RE = re.compile(
-    r"(salary|gehalt|compensation|remuneration|vergütung|lohn|entgelt|brutto|"
-    r"\bote\b|\bearnings?\b|\bearn\b|base\s+pay|total\s+pay|pay\s+range|salary\s+range)",
-    re.I)
+    r"(salary|gehalt|compensation|remuneration|vergütung|lohn|entgelt|brutt?o|"
+    r"\bote\b|\bearnings?\b|\bearn\b|base\s+pay|total\s+pay|pay\s+range|salary\s+range|"
+    r"salaris)", re.I)
 
 _ANNUAL = {"hour": 2080.0, "day": 260.0, "month": 12.0, "year": 1.0}
 # upper sanity bound per period; anything above is a parse mistake, not pay

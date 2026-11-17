@@ -7,6 +7,28 @@ REEF = ("Salary on a B2B contract:- 45-70 USD or 180-280 PLN per hour- Flexible 
         "schedule (as measured with a time tracker)")
 
 
+def test_dutch_range_with_tot_and_per_maand():
+    got = salmod.parse("x", "Salaris €3.400 tot €4.600 bruto per maand.", "")
+    assert got and (got["min"], got["max"]) == (3400, 4600)
+    assert got["period"] == "month"
+
+
+def test_dutch_hourly_rate():
+    got = salmod.parse("x", "Uurloon €14,99 per uur.", "")
+    assert got and got["min"] == 14.99 and got["period"] == "hour"
+
+
+def test_dutch_hours_per_week_do_not_make_a_monthly_salary_hourly():
+    """"op basis van 40 uur" is the contract, not the pay period."""
+    got = salmod.parse("x", "€3.400 tot €4.600 per maand op basis van 40 uur.", "")
+    assert got and got["period"] == "month"
+
+
+def test_dutch_yearly_salary():
+    got = salmod.parse("x", "Jaarsalaris €70.000.", "")
+    assert got and got["period"] == "year" and got["max"] == 70000
+
+
 def test_eur_range_with_period_word():
     got = salmod.parse("", "Salary: €60,000 - €80,000 per year", "")
     assert got["currency"] == "EUR" and got["period"] == "year"

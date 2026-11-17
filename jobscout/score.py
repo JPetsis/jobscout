@@ -263,8 +263,15 @@ def _body_country(prefs: dict, p: Posting, country_allow: set[str]) -> str:
     if not prefs.get("country_body_fallback", True):
         return ""
     desc = norm(p.description or "")
-    for code in sorted(country_allow):
-        if re.search(rf"(?<![a-z]){code.lower()}(?![a-z])", desc) or \
+    for raw in sorted(country_allow):
+        # A code from the config is data, and config data can be wrong: a list
+        # written as a string ("nl, de") once reached here and the unescaped
+        # regex killed the whole scan with "unbalanced parenthesis". Anything
+        # that is not an ISO code is skipped, not compiled.
+        code = str(raw).strip().upper()
+        if not re.fullmatch(r"[A-Z]{2,3}", code):
+            continue
+        if re.search(rf"(?<![a-z]){re.escape(code.lower())}(?![a-z])", desc) or \
            any(w in desc for w in geo.COUNTRY_WORDS.get(code, [])):
             return code
     return ""

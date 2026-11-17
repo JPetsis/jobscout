@@ -14,7 +14,7 @@ from importlib import import_module
 
 SOURCE_NAMES = [
     "linkedin", "stepstone", "stepstone_nl", "xing", "stellenanzeigen", "karriere_at",
-    "jobs_ch", "youngcapital",
+    "jobs_ch", "youngcapital", "nationalevacaturebank", "intermediair",
     "arbeitnow", "berlinstartupjobs", "ams", "eures", "jobsat", "hn", "remotive", "wwr",
     "remoteok", "larajobs", "workingnomads", "nodesk", "himalayas",
     "greenhouse", "ashby", "recruitee", "lever", "smartrecruiters", "workable",
@@ -85,6 +85,7 @@ GROUPS = {
     # European Union
     "eures": GROUP_EU, "euraxess": GROUP_EU,
     "stepstone_nl": GROUP_EU, "youngcapital": GROUP_EU,
+    "nationalevacaturebank": GROUP_EU, "intermediair": GROUP_EU,
     # worldwide, and remote-first boards
     "linkedin": GROUP_GLOBAL, "hn": GROUP_GLOBAL,
     "remotive": GROUP_GLOBAL, "wwr": GROUP_GLOBAL,
@@ -188,6 +189,9 @@ NOT_DIRECT = frozenset({
     # YoungCapital is a staffing agency (the client is the real employer and is
     # not named on the card), AcademicTransfer is a portal
     "stepstone_nl", "youngcapital", "academictransfer",
+    # one DPG platform: employers post, agencies and the board's own aggregator
+    # republish, so no per-row "direct" claim
+    "nationalevacaturebank", "intermediair",
     "berlinstartupjobs", "germantechjobs", "swissdevjobs", "jobup",
     "arbeitnow", "instaffo",
     # startup boards: the employer usually posts, but recruiters and agencies do

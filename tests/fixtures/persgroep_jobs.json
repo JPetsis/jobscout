@@ -1,0 +1,394 @@
+{
+ "page": 1,
+ "limit": 3,
+ "pages": 30,
+ "total": 89,
+ "_embedded": {
+  "jobs": [
+   {
+    "id": "db6a8153-783d-4f53-9fe2-0f01e748f5d6",
+    "contact": {
+     "firstName": "",
+     "lastName": "",
+     "street": "",
+     "zipcode": "",
+     "city": "",
+     "emailAddress": "",
+     "phoneNumber": "",
+     "website": ""
+    },
+    "logos": null,
+    "metadata": {
+     "jdco": "Wordpress Developer-2514",
+     "isco": "2514",
+     "tweakers": "true"
+    },
+    "salary": null,
+    "workingPlace": null,
+    "apply": {
+     "option": "external",
+     "url": "https://www.monkeyvision.nl/werken-bij/wordpress-specialist-vacature/"
+    },
+    "careerLevel": "Ervaren",
+    "categories": [
+     "Automatisering/Internet"
+    ],
+    "company": {
+     "website": null,
+     "slug": "monkey-vision",
+     "name": "Monkey Vision",
+     "type": "direct_employer"
+    },
+    "contractType": "Vast",
+    "contractTypes": [
+     "Vast"
+    ],
+    "corporateIdentityTemplate": null,
+    "description": "<p>Werken bij Monkey Vision</p>\n<p>Wat wij doen</p>\n<p>Eenvoudig, snel en betaalbaar. Dat zijn de drie doelen waar Monkey Vision naar streeft. Met onze lage kosten houden we rekening met ondernemers die net gestart zijn. Ook vinden wij het als bedrijf belangrijk dat alles op een eenvoudige en transparante manier gecommuniceerd en gebouwd wordt.</p>\n<p>Wat ga jij doen?</p>\n<p>Als de nieuwe WordPress Specialist van Monkey Vision ga je aan de slag met het bouwen en ontwikkelen van gave WordPress websites. In deze rol is het belangrijk dat jij je kunt inleven in ondernemers die de volgende stap willen zetten in de online wereld. Bovendien kan jij als de beste de wensen van klanten omzetten in ge",
+    "displayOptions": [],
+    "educationLevel": "HBO",
+    "educationLevels": [
+     "HBO"
+    ],
+    "endDate": "2027-01-14T23:00:00Z",
+    "expirationDate": "2027-01-14T23:00:00Z",
+    "industries": [
+     "Overig"
+    ],
+    "functionTitle": "Wordpress Specialist",
+    "dcoTitles": [
+     {
+      "title": "Wordpress Developer",
+      "similarity": 0.8250362,
+      "source": "external_classification_vacancy_enricher",
+      "slug": "wordpress-developer",
+      "genericTitle": "developer"
+     },
+     {
+      "title": "Webprogrammeur",
+      "similarity": 0.76255745,
+      "source": "external_classification_vacancy_enricher",
+      "slug": "webprogrammeur",
+      "genericTitle": "developer"
+     },
+     {
+      "title": "Web Developer",
+      "similarity": 0.76232535,
+      "source": "external_classification_vacancy_enricher",
+      "slug": "web-developer",
+      "genericTitle": "software developer"
+     }
+    ],
+    "functionTitleSlug": "wordpress-specialist",
+    "dcoTitle": "Wordpress Developer",
+    "dcoTitleSlug": "wordpress-developer",
+    "jobTitles": [
+     "wordpress developer"
+    ],
+    "origin": "jobdigger",
+    "recruiterId": "003Tm00000CdaTGIAZ",
+    "referenceId": "db6a8153-783d-4f53-9fe2-0f01e748f5d6",
+    "requirements": null,
+    "startDate": "2026-11-15T23:00:00Z",
+    "status": "active",
+    "title": "Wordpress Specialist",
+    "workingHours": {
+     "min": 1,
+     "max": 40
+    },
+    "workLocation": {
+     "street": "Kerkenbos",
+     "zipCode": "6546BE",
+     "municipality": "NIJMEGEN",
+     "municipalitySlug": "nijmegen",
+     "source": "default",
+     "city": "Nijmegen",
+     "citySlug": "nijmegen",
+     "country": {
+      "iso": "NL",
+      "name": "Nederland"
+     },
+     "province": "Gelderland",
+     "provinceSlug": "gelderland",
+     "geolocation": {
+      "latitude": "51.832378",
+      "longitude": "5.783999"
+     },
+     "displayName": "Nijmegen"
+    },
+    "numberOfApplies": 3,
+    "isPbp": false,
+    "_links": {
+     "self": {
+      "href": "/api/jobs/v3/sites/nationalevacaturebank.nl/jobs/new/db6a8153-783d-4f53-9fe2-0f01e748f5d6"
+     },
+     "detail": {
+      "href": "https://www.nationalevacaturebank.nl/vacature/db6a8153-783d-4f53-9fe2-0f01e748f5d6/wordpress-specialist"
+     },
+     "relatedJobs": {
+      "href": "/api/jobs/v3/sites/nationalevacaturebank.nl/jobs/new?filters=relatedJobs:db6a8153-783d-4f53-9fe2-0f01e748f5d6"
+     }
+    },
+    "video": null,
+    "customFields": []
+   },
+   {
+    "id": "805dc0d7-a374-4380-8e91-6d4bb2090d8b",
+    "contact": {
+     "firstName": "",
+     "lastName": "",
+     "street": "",
+     "zipcode": "",
+     "city": "",
+     "emailAddress": "hello@destal.nl",
+     "phoneNumber": "",
+     "website": ""
+    },
+    "logos": null,
+    "metadata": {
+     "jdco": "Webdeveloper-2513",
+     "isco": "2513"
+    },
+    "salary": null,
+    "workingPlace": null,
+    "apply": {
+     "option": "external",
+     "url": "https://www.destal.nl/vacature/concept-designer-webflow-developer"
+    },
+    "careerLevel": "Ervaren",
+    "categories": [
+     "Techniek"
+    ],
+    "company": {
+     "website": null,
+     "slug": "stal-creative-agency",
+     "name": "Stal Creative Agency",
+     "type": "direct_employer"
+    },
+    "contractType": "Vast",
+    "contractTypes": [
+     "Vast"
+    ],
+    "corporateIdentityTemplate": null,
+    "description": "<p>Vacature</p>\n<p>Concept designer &amp;amp; Webflow developer</p>\n<p>DIENSTVERBAND</p>\n<p>32-40 uur</p>\nWebdesigner werkt aan de opmaak en structuur van een website in Webflow\n<p>Van strategie naar brandbook. En van brandbook naar website.</p>\n<p>Bij Stal ben jij degene die een merk vorm geeft. Je duikt in de strategie van de klant, bedenkt een concept dat ergens over gaat en werkt dat uit tot een complete huisstijl: logo, kleur, typografie, beeldtaal en alle toepassingen. Dat leg je vast in een brandbook waar de klant jaren mee vooruit kan. En daarna geef je het merk online een gezicht: je ontwerpt de website en bouwt hem zelf in Webflow.</p>\n<p>We zoeken een Concept designer &amp;amp; We",
+    "displayOptions": [],
+    "educationLevel": "HBO",
+    "educationLevels": [
+     "HBO"
+    ],
+    "endDate": "2027-01-14T23:00:00Z",
+    "expirationDate": "2027-01-14T23:00:00Z",
+    "industries": [
+     "Mode/Textiel/Cosmetica"
+    ],
+    "functionTitle": "Concept Designer & Webflow Developer",
+    "dcoTitles": [
+     {
+      "title": "Webdeveloper",
+      "similarity": 0.8222212,
+      "source": "external_classification_vacancy_enricher",
+      "slug": "webdeveloper",
+      "genericTitle": "developer"
+     },
+     {
+      "title": "Webdesigner",
+      "similarity": 0.8164807,
+      "source": "external_classification_vacancy_enricher",
+      "slug": "webdesigner",
+      "genericTitle": "ontwerper"
+     },
+     {
+      "title": "Web Developer",
+      "similarity": 0.8119661,
+      "source": "external_classification_vacancy_enricher",
+      "slug": "web-developer",
+      "genericTitle": "software developer"
+     }
+    ],
+    "functionTitleSlug": "concept-designer-en-webflow-developer",
+    "dcoTitle": "Webdeveloper",
+    "dcoTitleSlug": "webdeveloper",
+    "jobTitles": [
+     "webdeveloper"
+    ],
+    "origin": "jobdigger",
+    "recruiterId": "003Tm00000CdaTGIAZ",
+    "referenceId": "805dc0d7-a374-4380-8e91-6d4bb2090d8b",
+    "requirements": null,
+    "startDate": "2026-11-15T23:00:00Z",
+    "status": "active",
+    "title": "Concept Designer & Webflow Developer",
+    "workingHours": {
+     "min": 32,
+     "max": 40
+    },
+    "workLocation": {
+     "street": "Hogeweg",
+     "zipCode": "3816BS",
+     "municipality": "AMERSFOORT",
+     "municipalitySlug": "amersfoort",
+     "source": "default",
+     "city": "Amersfoort",
+     "citySlug": "amersfoort",
+     "country": {
+      "iso": "NL",
+      "name": "Nederland"
+     },
+     "province": "Utrecht",
+     "provinceSlug": "utrecht",
+     "geolocation": {
+      "latitude": "52.153282",
+      "longitude": "5.407554"
+     },
+     "displayName": "Amersfoort"
+    },
+    "numberOfApplies": 1,
+    "isPbp": false,
+    "_links": {
+     "self": {
+      "href": "/api/jobs/v3/sites/nationalevacaturebank.nl/jobs/new/805dc0d7-a374-4380-8e91-6d4bb2090d8b"
+     },
+     "detail": {
+      "href": "https://www.nationalevacaturebank.nl/vacature/805dc0d7-a374-4380-8e91-6d4bb2090d8b/concept-designer-en-webflow-developer"
+     },
+     "relatedJobs": {
+      "href": "/api/jobs/v3/sites/nationalevacaturebank.nl/jobs/new?filters=relatedJobs:805dc0d7-a374-4380-8e91-6d4bb2090d8b"
+     }
+    },
+    "video": null,
+    "customFields": []
+   },
+   {
+    "id": "be83c5bd-bbdc-4700-aa98-b8ea36f88bcc",
+    "contact": {
+     "firstName": "Joy",
+     "lastName": "Hanenbergh",
+     "street": "",
+     "zipcode": "",
+     "city": "",
+     "emailAddress": "info@calderholding.nl",
+     "phoneNumber": "",
+     "website": ""
+    },
+    "logos": null,
+    "metadata": {
+     "jdco": "Php Developer-2514",
+     "isco": "2514",
+     "tweakers": "true"
+    },
+    "salary": {
+     "min": 6000,
+     "max": 6000,
+     "type": "monthly"
+    },
+    "workingPlace": null,
+    "apply": {
+     "option": "external",
+     "url": "https://www.calderholding.nl/werken-bij/vacatures/lead-php-developer-hoger-onderwijs-32-40-uur-arnhemhybride/"
+    },
+    "careerLevel": "Ervaren",
+    "categories": [
+     "Commercieel/Verkoop"
+    ],
+    "company": {
+     "website": null,
+     "slug": "calder",
+     "name": "Calder",
+     "type": "direct_employer"
+    },
+    "contractType": "Vast",
+    "contractTypes": [
+     "Vast"
+    ],
+    "corporateIdentityTemplate": null,
+    "description": "<p>Lead PHP Developer hoger onderwijs 32-40 uur, Arnhem/Hybride</p>\n I&amp;amp;W ICT Man 20211805\n<p>Jij maakt het verschil</p>\n<p>Bij Calder Holding draait development om meet dan alleen code schrijven. De software die wij bouwen ondersteunt dagelijks duizenden studenten en docenten binnen onderwijsinstellingen zoals NOVI Hogeschool, SOMT University of Physiotherapy, TMO Fashion Business School en Capabel hogeschool.</p>\n<p>Als Lead PHP Developer ben je de verbindende factor tussen business en techniek. Je werkt nauw samen met Product Owners, stakeholders en development teams om de juiste oplossingen te ontwerpen die niet alleen technisch sterk zijn, maar ook daadwerkelijk impact maken binn",
+    "displayOptions": [],
+    "educationLevel": "HBO",
+    "educationLevels": [
+     "HBO"
+    ],
+    "endDate": "2027-01-10T23:00:00Z",
+    "expirationDate": "2027-01-10T23:00:00Z",
+    "industries": [
+     "Overig"
+    ],
+    "functionTitle": "Lead PHP Developer Hoger Onderwijs",
+    "dcoTitles": [
+     {
+      "title": "Php Developer",
+      "similarity": 0.84407055,
+      "source": "external_classification_vacancy_enricher",
+      "slug": "php-developer",
+      "genericTitle": "developer"
+     },
+     {
+      "title": "Symfony Developer",
+      "similarity": 0.8146582,
+      "source": "external_classification_vacancy_enricher",
+      "slug": "symfony-developer",
+      "genericTitle": "developer"
+     },
+     {
+      "title": "Teamleider Software Development",
+      "similarity": 0.77478224,
+      "source": "external_classification_vacancy_enricher",
+      "slug": "teamleider-software-development",
+      "genericTitle": "it manager"
+     }
+    ],
+    "functionTitleSlug": "lead-php-developer-hoger-onderwijs",
+    "dcoTitle": "Php Developer",
+    "dcoTitleSlug": "php-developer",
+    "jobTitles": [
+     "php developer"
+    ],
+    "origin": "jobdigger",
+    "recruiterId": "003Tm00000CdaTGIAZ",
+    "referenceId": "be83c5bd-bbdc-4700-aa98-b8ea36f88bcc",
+    "requirements": null,
+    "startDate": "2026-11-11T23:00:00Z",
+    "status": "active",
+    "title": "Lead PHP Developer Hoger Onderwijs",
+    "workingHours": {
+     "min": 32,
+     "max": 40
+    },
+    "workLocation": {
+     "street": "Jansbuitensingel",
+     "zipCode": "6811AA",
+     "municipality": "ARNHEM",
+     "municipalitySlug": "arnhem",
+     "source": "default",
+     "city": "Arnhem",
+     "citySlug": "arnhem",
+     "country": {
+      "iso": "NL",
+      "name": "Nederland"
+     },
+     "province": "Gelderland",
+     "provinceSlug": "gelderland",
+     "geolocation": {
+      "latitude": "51.981475",
+      "longitude": "5.906316"
+     },
+     "displayName": "Arnhem"
+    },
+    "numberOfApplies": 1,
+    "isPbp": false,
+    "_links": {
+     "self": {
+      "href": "/api/jobs/v3/sites/nationalevacaturebank.nl/jobs/new/be83c5bd-bbdc-4700-aa98-b8ea36f88bcc"
+     },
+     "detail": {
+      "href": "https://www.nationalevacaturebank.nl/vacature/be83c5bd-bbdc-4700-aa98-b8ea36f88bcc/lead-php-developer-hoger-onderwijs"
+     },
+     "relatedJobs": {
+      "href": "/api/jobs/v3/sites/nationalevacaturebank.nl/jobs/new?filters=relatedJobs:be83c5bd-bbdc-4700-aa98-b8ea36f88bcc"
+     }
+    },
+    "video": null,
+    "customFields": []
+   }
+  ]
+ }
+}
