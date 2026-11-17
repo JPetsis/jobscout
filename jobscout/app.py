@@ -181,6 +181,19 @@ else { window.addEventListener('pywebviewready', boot); }
 """
 
 
+def _record_scan_error(root: Path, exc: BaseException) -> None:
+    """Append a scan failure with its stack to <workspace>/scan-error.log."""
+    import traceback
+
+    try:
+        stamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        text = "".join(traceback.format_exception(type(exc), exc, exc.__traceback__))
+        with (Path(root) / "scan-error.log").open("a", encoding="utf-8") as fh:
+            fh.write(f"--- {stamp} ---\n{text}\n")
+    except OSError:
+        pass          # a log that cannot be written must not hide the error
+
+
 class ScanJob:
     """Runs one scan on a worker thread and buffers its events for polling.
 
@@ -246,6 +259,11 @@ class ScanJob:
                 self.summary = summary
         except Exception as e:                                   # noqa: BLE001
             self.error = f"{type(e).__name__}: {e}"
+            # The window can only show one line, and this panel once showed
+            # "error: unbalanced parenthesis at position 19" with no way to
+            # learn which expression it came from. Append the whole stack so
+            # the next failure is diagnosable instead of a riddle.
+            _record_scan_error(self.cfg.root, e)
         finally:
             if conn is not None:
                 conn.close()

@@ -1160,6 +1160,26 @@ def test_app_info_never_raises(upd_api, monkeypatch):
     assert info["frozen"] is False
 
 
+def test_a_failed_scan_leaves_its_stack_behind(tmp_path):
+    """The window shows one line ("error: unbalanced parenthesis at position
+    19"); the log has to say which expression, or the report is a riddle."""
+    from jobscout.app import _record_scan_error
+
+    try:
+        raise ValueError("boom")
+    except ValueError as exc:
+        _record_scan_error(tmp_path, exc)
+    text = (tmp_path / "scan-error.log").read_text(encoding="utf-8")
+    assert "ValueError: boom" in text and "Traceback" in text
+
+    try:
+        raise RuntimeError("again")
+    except RuntimeError as exc:
+        _record_scan_error(tmp_path, exc)
+    text = (tmp_path / "scan-error.log").read_text(encoding="utf-8")
+    assert "RuntimeError: again" in text and text.count("--- ") == 2
+
+
 def test_the_grid_is_painted_knowing_the_shortlist():
     """Reported: adverts already in a shortlist showed a + after a restart. The
     first render happened before the list arrived, and nothing repainted it."""
