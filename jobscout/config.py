@@ -369,6 +369,16 @@ sources:
     queries:
       - { keywords: softwareentwickler, location: Berlin, pages: 1 }
 
+  stepstone_nl:
+    # the Dutch site: Dutch keywords, 25 cards a page
+    queries:
+      - { keywords: software ontwikkelaar, pages: 1 }
+
+  youngcapital:
+    # a staffing agency; 30 cards a page, paid by the hour
+    queries:
+      - { keywords: software ontwikkelaar, pages: 1 }
+
   xing:
     queries:
       - { keywords: softwareentwickler, location: berlin, pages: 1 }
@@ -571,6 +581,11 @@ sources:
     # is zero-based, `pages` here is 1-based like everywhere else.
     pages: 2
 
+  academictransfer:
+    # Dutch universities: ten cards per query, no paging without a session
+    queries:
+      - { keywords: archaeology, pages: 1 }
+
   myscience:
     # myScience: science jobs in Germany, Switzerland and Austria. Keyword
     # search via ?q=; one page (21 postings) per query. Does not take a
@@ -667,6 +682,9 @@ SECTION_BODIES: dict[str, list[str]] = {
 SOURCE_DEFAULTS: dict[str, dict] = {
     "linkedin": {"max_requests": 24, "fresh_days": 14, "queries": []},
     "stepstone": {"queries": []},
+    "stepstone_nl": {"queries": []},
+    "youngcapital": {"queries": []},
+    "academictransfer": {"queries": []},
     "xing": {"queries": []},
     "stellenanzeigen": {"queries": []},
     "karriere_at": {"queries": []},

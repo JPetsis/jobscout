@@ -25,14 +25,22 @@ _RE_DATE = re.compile(r'data-at="job-item-timeago"[^>]*>.*?<time[^>]*>([^<]{2,60
 _RE_ID = re.compile(r"--(\d+)-inline\.html")
 
 
-def parse(text: str) -> list[Posting]:
+def parse_cards(text: str, base: str, href_re, date_parse,
+                name: str = NAME) -> list[Posting]:
+    """The card parser, shared with stepstone.nl.
+
+    StepStone runs one platform per country: the same `job-item` cards and
+    `-inline.html` ids, but their own host, path ("/banen--" in Dutch) and
+    language for the relative date. Duplicating 40 lines of parser to change
+    three strings is how the two copies drift apart.
+    """
     out, seen = [], set()
     for chunk in text.split(_CARD_SPLIT)[1:]:
-        href = _RE_HREF.search(chunk)
+        href = href_re.search(chunk)
         title = _RE_TITLE.search(chunk)
         if not href or not title:
             continue
-        url = BASE + href.group(1)
+        url = base + href.group(1)
         if url in seen:
             continue
         seen.add(url)
@@ -41,15 +49,19 @@ def parse(text: str) -> list[Posting]:
         date = _RE_DATE.search(chunk)
         m_id = _RE_ID.search(href.group(1))
         out.append(Posting(
-            source=NAME,
+            source=name,
             title=clean_html(title.group(1)),
             company=clean_html(company.group(1)) if company else "",
             location=clean_html(loc.group(1)) if loc else "",
             url=url,
             external_id=m_id.group(1) if m_id else "",
-            posted_at=de_rel_date(date.group(1)) if date else "",
+            posted_at=date_parse(date.group(1)) if date else "",
         ))
     return out
+
+
+def parse(text: str) -> list[Posting]:
+    return parse_cards(text, BASE, _RE_HREF, de_rel_date)
 
 
 def fetch(settings: dict, fetcher: Fetcher) -> list[Posting]:

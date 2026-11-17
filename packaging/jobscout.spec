@@ -92,7 +92,8 @@ if not ENTRY.is_file():
 # Keep in sync with SOURCE_NAMES in jobscout/sources/__init__.py; the check
 # below turns a drift into a build error.
 SOURCE_MODULES = [
-    "linkedin", "stepstone", "xing", "stellenanzeigen", "karriere_at", "jobs_ch",
+    "linkedin", "stepstone", "stepstone_nl", "xing", "stellenanzeigen", "karriere_at",
+    "jobs_ch", "youngcapital",
     "arbeitnow", "berlinstartupjobs", "ams", "eures", "jobsat", "hn", "remotive", "wwr",
     "remoteok", "larajobs", "workingnomads", "nodesk", "himalayas",
     "greenhouse", "ashby", "recruitee", "lever", "smartrecruiters", "workable",
@@ -103,6 +104,7 @@ SOURCE_MODULES = [
     "governmentjobs", "jobicy", "teamtailor", "join",
     "wordpressjobs", "pythonjobs", "fossjobs",
     "academics", "wissenschaftskarriere", "euraxess", "myscience", "maxplanck",
+    "academictransfer",
     "jobsacuk",
     "theunijobs",
     "instaffo", "ycombinator", "wellfound", "dice",

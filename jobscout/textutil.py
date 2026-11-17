@@ -146,7 +146,13 @@ _DE_UNITS = {"stunde": 0, "stunden": 0, "tag": 1, "tagen": 1, "woche": 7, "woche
              "monat": 30, "monaten": 30, "jahr": 365, "jahren": 365}
 _EN_UNITS = {"hour": 0, "hours": 0, "day": 1, "days": 1, "week": 7, "weeks": 7,
              "month": 30, "months": 30, "year": 365, "years": 365}
-_WORD_NUM = {"einem": 1, "einer": 1, "ein": 1, "eines": 1, "one": 1, "a": 1, "an": 1}
+_WORD_NUM = {"einem": 1, "einer": 1, "ein": 1, "eines": 1, "one": 1, "a": 1, "an": 1,
+             "een": 1}
+# Dutch job boards date their cards relatively and in their own words: "3 dagen
+# geleden", "1 week geleden", "gisteren". "uur" is 0 days on purpose, the same
+# convention as de_rel_date: today, not yesterday.
+_NL_UNITS = {"uur": 0, "uren": 0, "dag": 1, "dagen": 1, "week": 7, "weken": 7,
+             "maand": 30, "maanden": 30, "jaar": 365, "jaren": 365}
 
 
 def de_rel_date(text: str, today=None) -> str:
@@ -171,6 +177,32 @@ def de_rel_date(text: str, today=None) -> str:
         days = _EN_UNITS.get(m.group(2))
         if days is not None:
             return (today - _dt.timedelta(days=int(m.group(1)) * days)).isoformat()
+    return ""
+
+
+def nl_rel_date(text: str, today=None) -> str:
+    """Dutch relative dates ('3 dagen geleden', 'gisteren') -> ISO date, else ''.
+
+    Separate from de_rel_date because the word order differs: Dutch puts the
+    count first and "geleden" last, German puts "vor" first. Sharing one regex
+    would need lookarounds for no gain.
+    """
+    t = (text or "").strip().lower()
+    if not t:
+        return ""
+    today = today or _dt.date.today()
+    if "vandaag" in t or "zojuist" in t or "net geplaatst" in t:
+        return today.isoformat()
+    if "gisteren" in t or "eergisteren" in t:
+        days = 1 if "gisteren" in t and "eergisteren" not in t else 2
+        return (today - _dt.timedelta(days=days)).isoformat()
+    m = re.search(r"(\d+|een)\s+([a-z]+)\s+geleden", t)
+    if m:
+        n_raw, unit = m.group(1), m.group(2)
+        n = int(n_raw) if n_raw.isdigit() else _WORD_NUM.get(n_raw)
+        days = _NL_UNITS.get(unit)
+        if n is not None and days is not None:
+            return (today - _dt.timedelta(days=n * days)).isoformat()
     return ""
 
 

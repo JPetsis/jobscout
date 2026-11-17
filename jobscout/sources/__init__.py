@@ -13,7 +13,8 @@ from __future__ import annotations
 from importlib import import_module
 
 SOURCE_NAMES = [
-    "linkedin", "stepstone", "xing", "stellenanzeigen", "karriere_at", "jobs_ch",
+    "linkedin", "stepstone", "stepstone_nl", "xing", "stellenanzeigen", "karriere_at",
+    "jobs_ch", "youngcapital",
     "arbeitnow", "berlinstartupjobs", "ams", "eures", "jobsat", "hn", "remotive", "wwr",
     "remoteok", "larajobs", "workingnomads", "nodesk", "himalayas",
     "greenhouse", "ashby", "recruitee", "lever", "smartrecruiters", "workable",
@@ -24,7 +25,7 @@ SOURCE_NAMES = [
     "governmentjobs", "jobicy", "teamtailor", "join",
     "wordpressjobs", "pythonjobs", "fossjobs",
     "academics", "wissenschaftskarriere", "euraxess", "myscience", "maxplanck",
-    "jobsacuk",
+    "academictransfer", "jobsacuk",
     "theunijobs",
     "instaffo", "ycombinator", "wellfound", "dice",
 ]
@@ -83,6 +84,7 @@ GROUPS = {
     "themuse": GROUP_US, "usajobs": GROUP_US, "governmentjobs": GROUP_US, "dice": GROUP_US,
     # European Union
     "eures": GROUP_EU, "euraxess": GROUP_EU,
+    "stepstone_nl": GROUP_EU, "youngcapital": GROUP_EU,
     # worldwide, and remote-first boards
     "linkedin": GROUP_GLOBAL, "hn": GROUP_GLOBAL,
     "remotive": GROUP_GLOBAL, "wwr": GROUP_GLOBAL,
@@ -98,7 +100,7 @@ GROUPS = {
     "myscience": GROUP_ACADEMIC,
     "maxplanck": GROUP_ACADEMIC,
     "jobsacuk": GROUP_UK,
-    "theunijobs": GROUP_UK,
+    "theunijobs": GROUP_ACADEMIC, "academictransfer": GROUP_ACADEMIC,
     # per-company boards: you choose the employers, and they can be anywhere
     "greenhouse": GROUP_COMPANY, "ashby": GROUP_COMPANY,
     "recruitee": GROUP_COMPANY, "lever": GROUP_COMPANY,
@@ -182,6 +184,10 @@ NOT_DIRECT = frozenset({
     # republishers, so a per-row claim is impossible
     "stepstone", "xing", "stellenanzeigen", "karriere_at", "jobs_ch", "ams",
     "jobsat", "jobscout24", "jobware",
+    # the Dutch boards: StepStone's Dutch site is the same republisher model,
+    # YoungCapital is a staffing agency (the client is the real employer and is
+    # not named on the card), AcademicTransfer is a portal
+    "stepstone_nl", "youngcapital", "academictransfer",
     "berlinstartupjobs", "germantechjobs", "swissdevjobs", "jobup",
     "arbeitnow", "instaffo",
     # startup boards: the employer usually posts, but recruiters and agencies do

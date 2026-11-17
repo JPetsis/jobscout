@@ -68,6 +68,9 @@ QUERY_DRIVEN = {
     "jobs_ch", "linkedin", "ams", "eures", "jobsat",
     "jobup", "jobscout24", "jobware", "governmentjobs",
     "myscience", "interamt",
+    # the Dutch batch. Only these three take generated keywords: the StepStone
+    # and YoungCapital searches are plain GETs, AcademicTransfer takes `q`.
+    "stepstone_nl", "youngcapital", "academictransfer",
 }
 
 # `location` semantics differ per board, so one profile value cannot be shared.
@@ -80,6 +83,9 @@ _LOCATION_DEFAULTS = {
     "karriere_at": "",
     "jobs_ch": "",
     "linkedin": "Deutschland",
+    "stepstone_nl": "",   # the query dict carries keywords only
+    "youngcapital": "",
+    "academictransfer": "",
 }
 
 

@@ -536,6 +536,8 @@ Kingdom; Global & remote; Academic & research; Company boards).
 | `dice` | US | US tech board — server-rendered search, 33 cards a page |
 | `eures` | EU | The EU's official job vacancy portal (public JSON search API) |
 | `euraxess` | EU | The EU's official researcher-jobs portal (all disciplines) |
+| `stepstone_nl` | EU | StepStone's Dutch site — same cards as the German board, `/banen--` links |
+| `youngcapital` | EU | Dutch staffing agency's own board, 30 cards a page, hourly pay on the card |
 | `linkedin` | global / remote | Public guest search — no login, no API key |
 | `hn` | global / remote | Hacker News 'Ask HN: Who is hiring?' — latest monthly thread via the public Algolia + Firebase APIs |
 | `remotive` | global / remote | Free public API of remote jobs |
@@ -556,6 +558,7 @@ Kingdom; Global & remote; Academic & research; Company boards).
 | `wissenschaftskarriere` | academic | Academic jobs portal (DE/AT/CH) |
 | `myscience` | academic | Science jobs in Germany, Switzerland and Austria |
 | `maxplanck` | academic | The Max Planck Society's own vacancies, every institute |
+| `academictransfer` | academic | Dutch universities and institutes, ten cards a query, deadlines on the card |
 | `jobsacuk` | UK | UK higher-education board — server-rendered search, closing dates read from the card |
 | `theunijobs` | UK | Times Higher Education's academic board, UK-based and worldwide |
 | `greenhouse` | Company boards | Public job board API |
