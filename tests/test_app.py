@@ -1160,6 +1160,24 @@ def test_app_info_never_raises(upd_api, monkeypatch):
     assert info["frozen"] is False
 
 
+def test_check_listings_says_where_a_running_check_is():
+    """The button used to return in silence while a check ran, and the scan
+    failure banner overwrote the check's own progress line, so the control
+    looked dead. A second press must report, not vanish."""
+    js = (Path(__file__).resolve().parents[1] / "jobscout/web/app.js").read_text(encoding="utf-8")
+    body = js.split("async function checkListings(", 1)[1].split("\nasync function ", 1)[0]
+    assert "if (VERIFY_POLL) return;" not in body
+    assert "verify_status()" in body
+    assert "already running" in body
+
+
+def test_the_check_button_is_never_disabled():
+    """A disabled button with no explanation is the bug, not the protection."""
+    js = (Path(__file__).resolve().parents[1] / "jobscout/web/app.js").read_text(encoding="utf-8")
+    assert "$('check-btn').disabled" not in js
+    assert 'aria-busy' in js
+
+
 def test_a_failed_scan_leaves_its_stack_behind(tmp_path):
     """The window shows one line ("error: unbalanced parenthesis at position
     19"); the log has to say which expression, or the report is a riddle."""

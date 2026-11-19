@@ -215,7 +215,20 @@ function verifyLabel(st) {
 }
 
 async function checkListings(auto) {
-  if (VERIFY_POLL) return;                      // one check at a time
+  if (VERIFY_POLL) {
+    // One check at a time, but not a dead button: a control that is disabled
+    // and silent is how this looked broken. Pressing again reports where the
+    // running check has got to.
+    $('scan-bar').hidden = false;
+    try {
+      const st = await pywebview.api.verify_status();
+      if (!st.running) { await pollVerify(); return; }
+      $('scan-label').textContent = verifyLabel(st);
+    } catch (e) {
+      $('scan-label').textContent = 'a check is already running';
+    }
+    return;
+  }
   if (SCANNING || POLL) {
     // Saying nothing is how this button looked broken: a finished scan left its
     // timer handle set, so every click returned here in silence.
@@ -239,7 +252,7 @@ async function checkListings(auto) {
     if (auto) $('scan-bar').hidden = true;
     return;
   }
-  $('check-btn').disabled = true;
+  $('check-btn').setAttribute('aria-busy', 'true');
   clearInterval(VERIFY_POLL);
   VERIFY_POLL = setInterval(pollVerify, 500);
 }
@@ -250,13 +263,13 @@ async function pollVerify() {
     st = await pywebview.api.verify_status();
   } catch (e) {
     clearInterval(VERIFY_POLL); VERIFY_POLL = null;
-    $('check-btn').disabled = false;
+    $('check-btn').removeAttribute('aria-busy');
     $('scan-label').textContent = 'check failed: ' + String(e);
     return;
   }
   if (st.error) {
     clearInterval(VERIFY_POLL); VERIFY_POLL = null;
-    $('check-btn').disabled = false;
+    $('check-btn').removeAttribute('aria-busy');
     $('scan-label').textContent = 'check failed: ' + st.error;
     return;
   }
@@ -267,7 +280,7 @@ async function pollVerify() {
     return;
   }
   clearInterval(VERIFY_POLL); VERIFY_POLL = null;
-  $('check-btn').disabled = false;
+  $('check-btn').removeAttribute('aria-busy');
   $('scan-fill').style.width = '100%';
   const removed = (st.result && st.result.purged) || 0;
   $('scan-label').textContent = st.result
@@ -292,7 +305,7 @@ async function maybeAutoCheck() {
     if (res && res.reason) $('check-btn').title = 'Check now (' + res.reason + ')';
     return;
   }
-  $('check-btn').disabled = true;
+  $('check-btn').setAttribute('aria-busy', 'true');
   $('scan-bar').hidden = false;
   $('scan-label').textContent = 'checking the listings are still open\u2026';
   $('scan-fill').style.width = '0';
@@ -2901,7 +2914,8 @@ async function pollScan() {
 
   if (p.error) {
     clearInterval(POLL); POLL = null; SCANNING = false;
-    $('scan-label').textContent = 'scan failed: ' + p.error;
+    $('scan-label').textContent = 'scan failed: ' + p.error +
+      (VERIFY_POLL ? ' \u00b7 still checking listings' : '');
     $('scan-btn').disabled = false;
     return;
   }
