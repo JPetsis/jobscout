@@ -50,6 +50,28 @@ def test_batch_registered():
 
 # --- feed sources ----------------------------------------------------------
 
+def test_germantechjobs_strips_the_city_and_the_repeated_employer():
+    """The feed republishes one post three ways: "... - City", "... - Company -
+    City" and "... - City oder City - City". All three must reduce to one title
+    and a place, or dedupe cannot see they are the same job."""
+    feed = """<rss><channel>
+      <item><title>Backend-Developer (m/w/d) Cloud &amp; Fullstack - TOUGH Training GmbH - Würzburg @ TOUGH Training GmbH [38.000 - 52.000 €]</title>
+        <link>https://germantechjobs.de/jobs/a?utm_source=x</link><pubDate>Mon, 23 Nov 2026 10:42:14 GMT</pubDate></item>
+      <item><title>Backend-Developer (m/w/d) Cloud &amp; Fullstack - Würzburg @ TOUGH Training GmbH [38.000 - 52.000 €]</title>
+        <link>https://germantechjobs.de/jobs/b</link><pubDate>Mon, 23 Nov 2026 10:39:43 GMT</pubDate></item>
+      <item><title>Backend-Developer (m/w/d) Cloud &amp; Fullstack - Würzburg oder Essen - Würzburg @ TOUGH Training GmbH [38.000 - 52.000 €]</title>
+        <link>https://germantechjobs.de/jobs/c</link><pubDate>Mon, 23 Nov 2026 10:39:15 GMT</pubDate></item>
+      <item><title>Spring Boot Developer - Spring Boot @ Acme GmbH</title>
+        <link>https://germantechjobs.de/jobs/d</link></item>
+    </channel></rss>"""
+    ps = germantechjobs.parse(feed)
+    assert [p.title for p in ps] == [
+        "Backend-Developer (m/w/d) Cloud & Fullstack"] * 3 + ["Spring Boot Developer - Spring Boot"]
+    assert [p.location for p in ps[:3]] == ["Würzburg", "Würzburg", "Würzburg, Essen"]
+    assert ps[3].location == ""            # a role, not a place
+    assert all(p.company == "TOUGH Training GmbH" for p in ps[:3])
+
+
 def test_germantechjobs(fixture_text):
     ps = germantechjobs.parse(fixture_text("germantechjobs.xml"))
     assert len(ps) == 2

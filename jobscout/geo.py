@@ -254,6 +254,7 @@ def _country_named(text: str) -> set[str]:
 # must win over any gazetteer coincidence, because "Wien" is a town in Belgium
 # too and the code says Austria.
 _ISO2_RE = re.compile(r"(?<![a-z0-9])([a-z]{2})(?:[),;]|$)(?![a-z0-9])")
+_COUNTRY_WORD_SET = frozenset(w for words in COUNTRY_WORDS.values() for w in words)
 _ISO2_CODES = frozenset(COUNTRY_WORDS) | frozenset(
     code for code in ("DK", "NO", "FI", "EE", "LV", "LT", "IS", "LU",
                       "MT", "CY", "CL", "CO", "PE", "VE", "EC", "UY",
@@ -469,6 +470,29 @@ def countries_in(location: str) -> set[str]:
     # what keeps "Vereinigte Staaten von Amerika" resolving to US only.
     inter = named & gazetteer
     return inter or named
+
+
+def is_known_place(text: str) -> bool:
+    """Is the whole string a place a board would put in a location field?
+
+    Unlike `countries_in`, which finds a country in any sentence, this says yes
+    only when every part of the string is a known city (or a country/remote
+    word). It is what lets a board's title be cleaned: "Role - Würzburg" ends in
+    a place and "Role - Spring Boot" does not, even though "spring" is a town
+    somewhere.
+    """
+    t = (text or "").strip()
+    if not t or len(t) > 80:
+        return False
+    if is_remote(t) or is_nationwide(t):
+        return True
+    if norm(t) in _COUNTRY_WORD_SET:
+        return True
+    parts = [p.strip() for p in re.split(r"\s+oder\s+|\s*,\s*|\s*/\s*", t) if p.strip()]
+    if not parts:
+        return False
+    index = _city_index()
+    return all(place_key(p) in index for p in parts)
 
 
 def is_nationwide(location: str) -> bool:

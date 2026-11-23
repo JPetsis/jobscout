@@ -226,6 +226,18 @@ def test_a_malformed_country_code_in_the_config_does_not_crash_the_scan():
     assert any(r[0] == "country:body=NL" for r in s.reasons)
 
 
+def test_a_whole_string_is_a_place_only_when_every_part_is_one():
+    """Title cleaning needs a yes/no, not "finds a country somewhere"."""
+    assert geo.is_known_place("Würzburg")
+    assert geo.is_known_place("Würzburg oder Essen")
+    assert geo.is_known_place("Berlin, Potsdam")
+    assert geo.is_known_place("Remote")
+    assert geo.is_known_place("Deutschland")
+    assert not geo.is_known_place("Spring Boot")
+    assert not geo.is_known_place("Cloud & Fullstack")
+    assert not geo.is_known_place("")
+
+
 def test_gazetteer_covers_small_towns_nobody_configured():
     # the whole point: no hand-written city list involved
     for loc, want in (("Oggelshausen", "DE"), ("Albersdorf-Prebuch", "DE"),
