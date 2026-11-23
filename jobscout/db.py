@@ -748,7 +748,7 @@ def dedupe_same_source(conn: sqlite3.Connection) -> int:
     ).fetchall()
     marked = 0
     for r in rows:
-        place = norm((r["location"] or "").split(",")[0])
+        place = place_bucket(r["location"] or "")
         title = dedupe_title(r["title"], place)
         company = norm(r["company"])
         # A place is not required here: one board, one employer and one title
@@ -931,6 +931,23 @@ def dedupe_reposts(conn: sqlite3.Connection) -> int:
 _GENDER = re.compile(r"\((?:[mwdfx]\s*/\s*){1,3}[mwdfx]\)|\[(?:[mwdfx]\s*/\s*){1,3}[mwdfx]\]"
                      r"|\(all gender\)|\ball gender\b", re.I)
 _NON_WORD = re.compile(r"[^a-z0-9]+")
+
+
+# A postal code in front of the city ("04347 Leipzig", "D-04347 Leipzig"). Boards
+# write it in or out, and the same board is not consistent between postings.
+_PLZ = re.compile(r"^\s*(?:[a-z]{1,2}-)?\d{4,5}\s+", re.I)
+
+
+def place_bucket(location: str) -> str:
+    """The place key two copies of one advert must share.
+
+    Grouping by the raw location put "04347 Leipzig" and "Leipzig" in different
+    buckets, so the same StepStone advert stored twice (the board re-published it
+    with and without the postal code) could never be compared.
+    """
+    first = (location or "").split(",")[0].strip()
+    first = _PLZ.sub("", first)
+    return geo.place_key(first) or norm(first)
 
 
 def dedupe_title(title: str, place: str) -> str:

@@ -27,6 +27,23 @@ def _store(conn, *, source, url, title, company="Stadt Zürich – Amt für Stä
     return pid
 
 
+def test_a_postal_code_does_not_make_one_advert_two(tmp_path):
+    """Reported: the same StepStone advert stored twice, once with "04347
+    Leipzig" and once with "Leipzig". Same board, same title, same employer --
+    the postal code was the only difference, and it split the grouping key."""
+    conn = dbm.connect(tmp_path / "t.db")
+    _store(conn, source="stepstone", url="https://stepstone.de/a",
+           title="Senior Fullstack Entwickler PHP/Laravel (m/w/d) - Remote, 4-Tage-Woche",
+           company="Händlerbund Management AG", location="04347 Leipzig")
+    _store(conn, source="stepstone", url="https://stepstone.de/b",
+           title="Senior Fullstack Entwickler PHP/Laravel (m/w/d) - Remote, 4-Tage-Woche",
+           company="Händlerbund Management AG", location="Leipzig")
+    assert dbm.place_bucket("04347 Leipzig") == dbm.place_bucket("Leipzig")
+    assert dbm.dedupe_same_source(conn) == 1
+    rows = list(conn.execute("SELECT dup_of FROM postings"))
+    assert sum(1 for r in rows if r["dup_of"] is None) == 1
+
+
 def test_a_country_only_location_is_not_a_different_job(tmp_path):
     conn = dbm.connect(tmp_path / "t.db")
     a = _store(conn, source="jobs_ch", url="https://jobs.ch/1",
