@@ -55,6 +55,17 @@ class FetchError(Exception):
         self.message = message
 
 
+def ascii_url(url: str) -> str:
+    """Percent-encode what a request line cannot carry.
+
+    Boards put raw non-ASCII in their URLs -- StepStone uses an em dash, a
+    non-breaking hyphen and "Women´s" -- and urllib refuses to put those bytes
+    on the request line with UnicodeEncodeError. The liveness pass reported that
+    as "unknown", which blamed the board for our own failure to encode.
+    """
+    return urllib.parse.quote(url, safe=":/?#[]@!$&'()*+,;=%")
+
+
 class Fetcher:
     def __init__(self, host_delay: float = 0.6, timeout: float = 25.0, retries: int = 2,
                  user_agent: str = DEFAULT_UA, ssl_context: ssl.SSLContext | None = None):
@@ -116,6 +127,7 @@ class Fetcher:
         city page answers 200 with a page that is not the advert. Status and body
         cannot tell the two apart; the final URL can.
         """
+        url = ascii_url(url)
         host = urllib.parse.urlsplit(url).netloc
         # Held across the wait AND the request: the delay must be measured from
         # the end of the previous request to that host, not from its start.

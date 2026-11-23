@@ -45,6 +45,19 @@ def test_declared_charset_is_honoured():
         srv.shutdown()
 
 
+def test_a_url_with_non_ascii_is_encoded_not_crashed():
+    """StepStone URLs carry an em dash, a non-breaking hyphen and "Women´s";
+    urllib refuses to put those bytes on the request line, and the liveness
+    pass reported the UnicodeEncodeError as "unknown" -- blaming the board for
+    our own failure to encode."""
+    srv, port = _serve()
+    try:
+        status, text = Fetcher(host_delay=0.0).get(f"http://127.0.0.1:{port}/ä")
+        assert status == 200
+    finally:
+        srv.shutdown()
+
+
 def test_no_declaration_defaults_to_utf8():
     srv, port = _serve()
     try:
