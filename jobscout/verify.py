@@ -172,6 +172,24 @@ def _in_list(verdict, row, pid: str) -> bool:
     return bool(urls) and bool(key) and key.lower() in urls.lower()
 
 
+#: The EURES search answers at most this many results per query.
+_EURES_CAP = 50
+
+
+def _eures_terms(title: str) -> list[str]:
+    """The distinctive words of a title, longest first.
+
+    The whole title is a bad query: the EURES search reads it as a bag of words
+    and answers the most popular matches, so the advert's own id is not in the
+    first fifty even while the advert is live. "Paläogenomik" finds it; the
+    full 117-character title returns Norwegian sales jobs.
+    """
+    words = re.findall(r"[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß-]{5,}", title or "")
+    cleaned = [w.strip("-").replace("*", "") for w in words]
+    long_words = [w for w in cleaned if len(w) >= 8]
+    return sorted(dict.fromkeys(long_words), key=len, reverse=True)[:4]
+
+
 def _eures_verdict(fetcher, row) -> tuple[str, str]:
     """Is this EURES advert still in the index the portal reads from?
 
@@ -193,17 +211,21 @@ def _eures_verdict(fetcher, row) -> tuple[str, str]:
         # The index only exposes the last month, so absence there proves
         # nothing about an older advert. Unknown, not alive.
         return "unknown", "eures: older than the search window"
-    try:
-        time.sleep(0.4)
-        data = fetcher.post_json(eures.API, eures._payload(title[:80], "", 1, 50, {}))
-    except Exception as exc:                                  # noqa: BLE001
-        return "unknown", f"eures: {exc}"[:120]
-    jvs = data.get("jvs") or []
-    if not jvs:
-        return "unknown", "eures: the title search returned nothing"
-    if str(row["external_id"]) in {str(j.get("id")) for j in jvs}:
-        return "ok", ""
-    return "dead", "no longer in the EURES search index"
+    # Search each distinctive word. A capped answer (fifty hits) proves nothing:
+    # the advert can be the fifty-first. Only a focused answer -- at least one
+    # hit, fewer than the cap, and not ours -- is evidence of withdrawal.
+    for term in _eures_terms(title):
+        try:
+            time.sleep(0.4)
+            data = fetcher.post_json(eures.API, eures._payload(term, "", 1, _EURES_CAP, {}))
+        except Exception as exc:                              # noqa: BLE001
+            return "unknown", f"eures: {exc}"[:120]
+        jvs = data.get("jvs") or []
+        if str(row["external_id"]) in {str(j.get("id")) for j in jvs}:
+            return "ok", ""
+        if 0 < len(jvs) < _EURES_CAP:
+            return "dead", f"not among the {len(jvs)} results for {term!r}"[:120]
+    return "unknown", "eures: search too broad to prove absence"
 
 
 def run_pass(cfg, conn, *, min_score: float | None = None, max_age_days: int = 3,
