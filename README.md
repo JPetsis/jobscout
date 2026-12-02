@@ -29,7 +29,8 @@ can still drive it — the CLI is the interface.
 ## Quickstart
 
 ```bash
-cd ~/Projekte/Personal/jobscout
+git clone https://github.com/JPetsis/jobscout.git
+cd jobscout
 uv sync                  # creates .venv with the jobscout CLI + pytest
 uv run jobscout init     # writes ~/.jobscout/config.yaml with sensible defaults
 uv run jobscout config --edit     # opens it (--open reveals it in Finder)
@@ -626,7 +627,7 @@ For anything outside the window, run it whenever you like, or wire it to
 cron/launchd:
 
 ```cron
-0 8 * * * cd ~/Projekte/Personal/jobscout && uv run jobscout scan --quiet && uv run jobscout digest
+0 8 * * * cd /path/to/jobscout && uv run jobscout scan --quiet && uv run jobscout digest
 ```
 
 (Hermes users: ask the agent to create a cronjob wrapping the same command.)
