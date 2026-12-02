@@ -208,7 +208,7 @@ jobs:
           # clone has neither, so `git describe` would fail and the notes would
           # silently come out as a single unreleased blob.
           fetch-depth: 0
-      - uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v8
         with:
           path: artifacts
           merge-multiple: true
@@ -227,7 +227,7 @@ jobs:
           echo "title=jobscout ${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
           echo "----- notes as they will be published -----"
           cat RELEASE_NOTES.md
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           name: ${{ steps.notes.outputs.title }}
           files: artifacts/*
